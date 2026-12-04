@@ -1,0 +1,6 @@
+.dart_tool
+.idea
+.metadata
+test
+tplayer_content.iml
+pubspec.lock
