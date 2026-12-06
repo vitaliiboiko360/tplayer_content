@@ -1,0 +1,15 @@
+import 'package:flutter/material.dart';
+import 'package:tplayer_content/page_main/page_main.dart';
+
+class App extends StatelessWidget {
+  const App({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'tplayer content editor',
+      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+      home: const PageMain(),
+    );
+  }
+}
