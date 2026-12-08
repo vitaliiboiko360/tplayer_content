@@ -10,14 +10,25 @@ import 'package:tplayer_content/file_picker/file_picker.dart';
 import 'package:tplayer_content/page_main/content_block/content_block.dart';
 import 'package:tplayer_content/state/text_file.dart';
 
-class PageMain extends StatefulWidget {
+class PageMain extends StatelessWidget {
   const PageMain({super.key});
-  final String title = 'Open .mp3 audio file and .json file with text lines';
   @override
-  State<PageMain> createState() => _PageMainState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (BuildContext context) => TextFileBloc(),
+      child: Main(),
+    );
+  }
 }
 
-class _PageMainState extends State<PageMain> {
+class Main extends StatefulWidget {
+  const Main({super.key});
+  final String title = 'Open .mp3 audio file and .json file with text lines';
+  @override
+  State<Main> createState() => _MainState();
+}
+
+class _MainState extends State<Main> {
   String _title = '';
   @override
   void initState() {
@@ -28,17 +39,24 @@ class _PageMainState extends State<PageMain> {
   void _onClickOpen(BuildContext context) {
     FilePicker.openFilePicker((Uint8List dataFromFile) {
       try {
-        final json = jsonDecode(dataFromFile.toString());
-        List<dynamic> texts = json['texts'];
-        texts.mapIndexed((index, element) {
-          return TextLineDataModel(
-            text: element.text,
-            order: index,
-            id: index,
-            audioStart: element.start,
-            audioEnd: element.end,
-          );
-        }).toList();
+        final json = jsonDecode(utf8.decode(dataFromFile));
+        setState(() {
+          _title = json['name'] as String;
+        });
+        List<dynamic> lines = json['lines'];
+        BlocProvider.of<TextFileBloc>(context).add(
+          TextFileUpdate(
+            lines.mapIndexed((index, element) {
+              return TextLineDataModel(
+                text: element['text'],
+                order: index,
+                id: index,
+                audioStart: element['start'],
+                audioEnd: element['end'],
+              );
+            }).toList(),
+          ),
+        );
       } catch (e) {
         print(e.toString());
         final List<TextLineDataModel> data = List<TextLineDataModel>.empty(
