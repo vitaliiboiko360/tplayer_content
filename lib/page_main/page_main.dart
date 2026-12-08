@@ -1,19 +1,29 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:tplayer_content/file_picker/file_picker.dart';
 import 'package:tplayer_content/page_main/content_block/content_block.dart';
 
 class PageMain extends StatefulWidget {
   const PageMain({super.key});
-  final String title = 'tplayer editor';
+  final String title = 'Open .mp3 audio file and .json file with text lines';
   @override
   State<PageMain> createState() => _PageMainState();
 }
 
 class _PageMainState extends State<PageMain> {
-  int _counter = 0;
+  String _title = '';
+  @override
+  void initState() {
+    _title = widget.title;
+    super.initState();
+  }
 
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
+  void _onClickOpen() {
+    FilePicker.openFilePicker((Uint8List dataFromFile) {
+      try {} catch (e) {
+        print(e.toString());
+      }
     });
   }
 
@@ -23,7 +33,7 @@ class _PageMainState extends State<PageMain> {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         centerTitle: true,
-        title: Text(widget.title),
+        title: Text(_title),
       ),
       body: ContentBlock(),
       floatingActionButton: Stack(
@@ -33,7 +43,7 @@ class _PageMainState extends State<PageMain> {
             child: Padding(
               padding: .all(30),
               child: FloatingActionButton(
-                onPressed: _incrementCounter,
+                onPressed: _onClickOpen,
                 tooltip: 'Open',
                 child: const Icon(Icons.file_open),
               ),
