@@ -5,6 +5,7 @@ import 'package:collection/collection.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:tplayer_content/data/model/text_line.dart';
 import 'package:tplayer_content/file_picker/file_picker.dart';
 import 'package:tplayer_content/page_main/content_block/content_block.dart';
@@ -14,8 +15,11 @@ class PageMain extends StatelessWidget {
   const PageMain({super.key});
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (BuildContext context) => TextFileBloc(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (BuildContext context) => TextFileBloc()),
+        BlocProvider(create: (BuildContext context) => ScrollChildBloc()),
+      ],
       child: Main(),
     );
   }
@@ -71,11 +75,7 @@ class _MainState extends State<Main> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        centerTitle: true,
-        title: Text(_title),
-      ),
+      appBar: AppBarWithScrollChildrenInfo(widget.title),
       body: ContentBlock(),
       floatingActionButton: Stack(
         children: [
@@ -94,4 +94,31 @@ class _MainState extends State<Main> {
       ),
     );
   }
+}
+
+class AppBarWithScrollChildrenInfo extends StatelessWidget
+    implements PreferredSizeWidget {
+  const AppBarWithScrollChildrenInfo(this._title, {super.key, this.bottom});
+  final String _title;
+  final PreferredSizeWidget? bottom;
+  @override
+  Widget build(BuildContext context) {
+    final List<int> childrenIndices = BlocProvider.of<ScrollChildBloc>(
+      context,
+      listen: true,
+    ).state;
+    return AppBar(
+      backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+      centerTitle: true,
+      title: Row(
+        mainAxisAlignment: .center,
+        spacing: 10,
+        children: [Text(_title), Text(childrenIndices.join(' - '))],
+      ),
+    );
+  }
+
+  @override
+  Size get preferredSize =>
+      Size.fromHeight(kToolbarHeight + (bottom?.preferredSize.height ?? 0.0));
 }
