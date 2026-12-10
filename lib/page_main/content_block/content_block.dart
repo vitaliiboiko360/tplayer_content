@@ -1,6 +1,10 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:tplayer_content/state/text_file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tplayer_content/visibility_detector/visibility_detector.dart';
 
 class ContentBlock extends StatefulWidget {
   @override
@@ -10,7 +14,22 @@ class ContentBlock extends StatefulWidget {
 class _ContentBlockState extends State<ContentBlock> {
   late final ScrollController _controller;
 
-  void _onScroll() {}
+  int _childCount = 20;
+
+  final List<GlobalKey> _keys = List<GlobalKey>.empty(growable: true);
+
+  GlobalKey key(int i) => _keys[i];
+  GlobalKey assignNewKey() {
+    GlobalKey newKey = GlobalKey();
+    _keys.add(newKey);
+    return newKey;
+  }
+
+  void _onScroll() {
+    print(
+      'pix=${_controller.position.pixels} \tmax= ${_controller.position.maxScrollExtent} min=${_controller.position.minScrollExtent} ',
+    );
+  }
 
   @override
   void initState() {
@@ -19,11 +38,14 @@ class _ContentBlockState extends State<ContentBlock> {
     super.initState();
   }
 
+  String _id(int i) => 'vsbl-dtcr-wdgt-ctn-blk-$i';
+
   @override
   Widget build(BuildContext context) {
     return Center(
       child: ListView.custom(
         controller: _controller,
+        scrollCacheExtent: ScrollCacheExtent.pixels(0),
         childrenDelegate: SliverChildBuilderDelegate((
           BuildContext context,
           int index,
@@ -32,9 +54,29 @@ class _ContentBlockState extends State<ContentBlock> {
             context,
             listen: false,
           ).add(ScrollChildAdd(index));
-          print('SliverChildBuilderDelegate builder index == $index');
-          return ScrollItem(index);
-        }, childCount: 10),
+          if (index == 0) {
+            print('i = ${index} ${_controller.position.pixels}');
+          }
+          if (index == (_childCount - 1)) {
+            return ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: 0,
+                maxHeight: MediaQuery.sizeOf(context).height - 50 - (250 * 2),
+              ),
+              child: Container(color: const Color.fromARGB(255, 230, 235, 240)),
+            );
+          }
+          return VisibilityDetector(
+            key: Key(_id(index)),
+            child: ScrollItem(index, key: assignNewKey()),
+            onVisibilityChanged: (VisibilityInfo info) {
+              if (info.visibleFraction < 1) {
+                print('i== $index  vis fract = ${info.visibleFraction}');
+                print(info.toString());
+              }
+            },
+          );
+        }, childCount: _childCount),
       ),
     );
   }
@@ -51,26 +93,34 @@ class ScrollItem extends StatefulWidget {
 class _ScrollItemState extends State<ScrollItem> {
   void Function()? onDispose;
 
+  late ScrollChildBloc _bloc;
+
   @override
   void dispose() {
+    // print('widget.dispose = ${widget.index}');
+    _bloc.add(ScrollChildDelete(widget.index));
     super.dispose();
   }
 
   @override
   void didChangeDependencies() {
-    if (mounted == false) {
-      if (onDispose != null) onDispose!();
-    }
+    _bloc = BlocProvider.of<ScrollChildBloc>(context);
     super.didChangeDependencies();
   }
 
   @override
   void initState() {
-    onDispose = () =>
-        BlocProvider.of<ScrollChildBloc>(context)
-            .add(ScrollChildDelete(widget.index));
+    onDispose = () {
+      print('dispose = ${widget.index}');
+      BlocProvider.of<ScrollChildBloc>(context)
+          .add(ScrollChildDelete(widget.index));
+    };
 
     super.initState();
+  }
+
+  double _getHeight() {
+    return 150 + (50 * (widget.index % 3));
   }
 
   @override
@@ -80,7 +130,7 @@ class _ScrollItemState extends State<ScrollItem> {
         border: Border(bottom: BorderSide(color: Colors.grey, width: 1)),
       ),
       child: SizedBox(
-        height: 200,
+        height: _getHeight(),
         child: Align(
           alignment: .center,
           child: Text(widget.index.toString(), style: TextStyle(fontSize: 26)),
@@ -88,4 +138,25 @@ class _ScrollItemState extends State<ScrollItem> {
       ),
     );
   }
+}
+
+void _runOnReadyPositionOffset(
+  BuildContext context,
+  void Function(Offset) onReadyOffset,
+) {
+  if (!context.mounted) return;
+
+  final renderBox = context.findRenderObject() as RenderBox?;
+  if (renderBox != null) {
+    onReadyOffset(renderBox.localToGlobal(Offset.zero));
+  }
+  // Wait until the frame is rendered so the RenderBox has a size and position
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!context.mounted) return;
+
+    final renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox != null) {
+      onReadyOffset(renderBox.localToGlobal(Offset.zero));
+    }
+  });
 }
