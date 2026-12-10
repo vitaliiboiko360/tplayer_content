@@ -110,6 +110,7 @@ class AppBarWithScrollChildrenInfo extends StatelessWidget
     return AppBar(
       backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       centerTitle: true,
+      toolbarHeight: 60,
       title: Row(
         mainAxisAlignment: .center,
         spacing: 10,
