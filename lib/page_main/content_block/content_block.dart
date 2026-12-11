@@ -134,15 +134,53 @@ class _ContentBlockState extends State<ContentBlock> {
           },
           childCount: _childCount + 1,
           onFinishLayout: (int firstIndex, int secondIndex) {
-            VisibilityDetectorController.instance.notifyNow();
             print('$firstIndex  - $secondIndex');
+            VisibilityDetectorController.instance.notifyNow();
+            return;
             if (_infos[firstIndex].visibleFraction < 1 &&
                 firstIndex < _keys.length - 1) {
-              final RenderBox renderBox =
-                  _keys[firstIndex + 1].currentContext?.findRenderObject()
-                      as RenderBox;
+              print('before context');
+
+              if (_keys.isEmpty) {
+                print('empty keys');
+                return;
+              }
+              print(_keys[firstIndex + 1].toString());
+              BuildContext? currentContext;
+              try {
+                currentContext = _keys[firstIndex + 1].currentContext;
+                print('try current context');
+              } catch (e) {
+                print(e);
+                return;
+              }
+              print('checking currentContext');
+              if (currentContext == null) return;
+
+              print('currentContext != null');
+
+              RenderBox? renderBox;
+              try {
+                renderBox = currentContext.findRenderObject() as RenderBox?;
+                print('try render box');
+              } catch (e) {
+                print(e);
+                return;
+              }
+
+              if (renderBox == null) {
+                print('rednerBox is null return');
+                return;
+              }
               final topLeft = renderBox.localToGlobal(.zero).dy;
-              _animateScrollTo(_controller.position.pixels - (topLeft - 60));
+              try {
+                print('before controller scroll attempt');
+                _animateScrollTo(_controller.position.pixels - (topLeft - 60));
+                print('at last controller scroll');
+              } catch (e) {
+                print(e);
+                return;
+              }
             }
           },
         ),
