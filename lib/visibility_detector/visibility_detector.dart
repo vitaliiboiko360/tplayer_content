@@ -68,9 +68,7 @@ class SliverVisibilityDetector extends SingleChildRenderObjectWidget {
     required Key key,
     required Widget sliver,
     required this.onVisibilityChanged,
-  }) : assert(key != null),
-       assert(sliver != null),
-       super(key: key, child: sliver);
+  }) : super(key: key, child: sliver);
 
   /// The callback to invoke when this widget's visibility changes.
   final VisibilityChangedCallback? onVisibilityChanged;
@@ -114,7 +112,7 @@ class VisibilityInfo {
     this.visibleBounds = Rect.zero,
     this.topLeft = Offset.zero,
     this.bottomRight = Offset.zero,
-  }) : assert(key != null);
+  });
 
   /// Constructs a [VisibilityInfo] from widget bounds and a corresponding
   /// clipping rectangle.
@@ -128,9 +126,6 @@ class VisibilityInfo {
     Offset topLeft = Offset.zero,
     Offset bottomRight = Offset.zero,
   }) {
-    assert(widgetBounds != null);
-    assert(clipRect != null);
-
     final bool overlaps = widgetBounds.overlaps(clipRect);
     // Compute the intersection in the widget's local coordinates.
     final visibleBounds = overlaps
@@ -141,8 +136,8 @@ class VisibilityInfo {
       key: key,
       size: widgetBounds.size,
       visibleBounds: visibleBounds,
-      topLeft: topLeft,
-      bottomRight: topLeft.translate(
+      topLeft: widgetBounds.topLeft,
+      bottomRight: widgetBounds.topLeft.translate(
         widgetBounds.size.width,
         widgetBounds.size.height,
       ),
@@ -204,7 +199,6 @@ class VisibilityInfo {
     // from whether two [VisibilityInfo] objects are sufficiently similar
     // that we don't need to fire callbacks for both.  This could be pertinent
     // if other properties are added.
-    assert(info != null);
     return size == info.size && visibleBounds == info.visibleBounds;
   }
 
@@ -231,7 +225,6 @@ const _kDefaultTolerance = 0.01;
 
 /// Computes the area of a rectangle of the specified dimensions.
 double _area(Size size) {
-  assert(size != null);
   assert(size.width >= 0);
   assert(size.height >= 0);
   return size.width * size.height;

@@ -25,8 +25,8 @@ mixin RenderVisibilityDetectorBase on RenderObject {
     return _updates.length;
   }
 
-  static Map<Key, VoidCallback> _updates = <Key, VoidCallback>{};
-  static Map<Key, VisibilityInfo> _lastVisibility = <Key, VisibilityInfo>{};
+  static final Map<Key, VoidCallback> _updates = <Key, VoidCallback>{};
+  static final Map<Key, VisibilityInfo> _lastVisibility = <Key, VisibilityInfo>{};
 
   /// See [VisibilityDetectorController.notifyNow].
   static void notifyNow() {
@@ -192,10 +192,14 @@ mixin RenderVisibilityDetectorBase on RenderObject {
       RenderObject child = this;
       while (ancestor.parent != null) {
         if (!ancestor.paintsChild(child)) {
+          final RenderBox renderBox = this as RenderBox;
           return VisibilityInfo(
             key: key,
             size: bounds.size,
-            topLeft: (child as RenderBox).localToGlobal(.zero),
+            topLeft: renderBox.localToGlobal(.zero),
+            bottomRight: renderBox
+                .localToGlobal(.zero)
+                .translate(bounds.size.width, bounds.size.height),
           );
         }
         child = ancestor;
@@ -239,6 +243,11 @@ mixin RenderVisibilityDetectorBase on RenderObject {
       key: key,
       widgetBounds: MatrixUtils.transformRect(transform, bounds),
       clipRect: clip,
+      topLeft: bounds.topLeft,
+      bottomRight: bounds.topLeft.translate(
+        bounds.size.width,
+        bounds.size.height,
+      ),
     );
   }
 
@@ -291,8 +300,7 @@ class RenderVisibilityDetector extends RenderProxyBox
     RenderBox? child,
     required this.key,
     required VisibilityChangedCallback? onVisibilityChanged,
-  }) : assert(key != null),
-       super(child) {
+  }) : super(child) {
     _onVisibilityChanged = onVisibilityChanged;
   }
 

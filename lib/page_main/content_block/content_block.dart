@@ -1,10 +1,11 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:tplayer_content/state/text_file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tplayer_content/visibility_detector/visibility_detector.dart';
+import 'package:tplayer_content/visibility_detector/visibility_detector_controller.dart';
 
 class ContentBlock extends StatefulWidget {
   @override
@@ -14,25 +15,41 @@ class ContentBlock extends StatefulWidget {
 class _ContentBlockState extends State<ContentBlock> {
   late final ScrollController _controller;
 
-  int _childCount = 20;
+  final int _childCount = 20;
 
-  final List<GlobalKey> _keys = List<GlobalKey>.empty(growable: true);
+  late List<GlobalKey> _keys;
 
   GlobalKey key(int i) => _keys[i];
-  GlobalKey assignNewKey() {
-    GlobalKey newKey = GlobalKey();
-    _keys.add(newKey);
-    return newKey;
-  }
+  final int _currentIndex = 0;
+  final int _currentPixels = 0;
+
+  late List<VisibilityInfo> _infos;
 
   void _onScroll() {
-    print(
-      'pix=${_controller.position.pixels} \tmax= ${_controller.position.maxScrollExtent} min=${_controller.position.minScrollExtent} ',
-    );
+    // print(
+    //   'pix=${_controller.position.pixels} \tmax= ${_controller.position.maxScrollExtent} min=${_controller.position.minScrollExtent} ',
+    // );
+
+    for (int i = 0; i < _keys.length; i++) {
+      final currentContext = _keys[i].currentContext;
+      if (currentContext == null) continue;
+      final box = currentContext.findRenderObject() as RenderBox;
+
+      final topLeft = box.localToGlobal(.zero).dy;
+      double correctPixels = _controller.position.pixels - topLeft;
+      // _controller.position.correctPixels(correctPixels);
+
+      break;
+    }
   }
 
   @override
   void initState() {
+    _keys = List<GlobalKey>.generate(_childCount, (_) => GlobalKey());
+    _infos = List<VisibilityInfo>.filled(
+      _childCount,
+      VisibilityInfo(key: Key(_id(0))),
+    );
     _controller = ScrollController();
     _controller.addListener(_onScroll);
     super.initState();
@@ -40,43 +57,95 @@ class _ContentBlockState extends State<ContentBlock> {
 
   String _id(int i) => 'vsbl-dtcr-wdgt-ctn-blk-$i';
 
+  void _animateScrollTo(double correctPixels) => _controller.position.animateTo(
+    correctPixels,
+    duration: Duration(milliseconds: 100),
+    curve: Curves.easeOut,
+  );
+
   @override
   Widget build(BuildContext context) {
     return Center(
       child: ListView.custom(
         controller: _controller,
         scrollCacheExtent: ScrollCacheExtent.pixels(0),
-        childrenDelegate: SliverChildBuilderDelegate((
-          BuildContext context,
-          int index,
-        ) {
-          BlocProvider.of<ScrollChildBloc>(
-            context,
-            listen: false,
-          ).add(ScrollChildAdd(index));
-          if (index == 0) {
-            print('i = ${index} ${_controller.position.pixels}');
-          }
-          if (index == (_childCount - 1)) {
-            return ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: 0,
-                maxHeight: MediaQuery.sizeOf(context).height - 50 - (250 * 2),
-              ),
-              child: Container(color: const Color.fromARGB(255, 230, 235, 240)),
+        childrenDelegate: CustomSliverChildBuilderDelegate(
+          (BuildContext context, int index) {
+            BlocProvider.of<ScrollChildBloc>(
+              context,
+              listen: false,
+            ).add(ScrollChildAdd(index));
+            if (index == 0) {
+              // print('i = ${index} ${_controller.position.pixels}');
+            }
+            // last item is filler of remaining space
+            if (index == (_childCount)) {
+              return ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: 0,
+                  maxHeight: MediaQuery.sizeOf(context).height - 60,
+                ),
+                child: Container(
+                  color: const Color.fromARGB(255, 230, 235, 240),
+                ),
+              );
+            }
+            if (index > (_childCount + 1)) {
+              return null;
+            }
+            return VisibilityDetector(
+              key: Key(_id(index)),
+              child: ScrollItem(index, key: key(index)),
+              onVisibilityChanged: (VisibilityInfo info) {
+                _infos[index] = info;
+                return;
+                if (info.visibleFraction < 1) {
+                  // print(info.topLeft.toString());
+                  // print(info.bottomRight.toString());
+                  // print(info.toString());
+                  if (info.topLeft.dy < 0) {
+                    print(
+                      'i== $index  vis fract = ${info.visibleFraction} topLeft.dy=${info.topLeft.dy}',
+                    );
+                    print(
+                      'pixels before correction = ${_controller.position.pixels}',
+                    );
+                    if (index < (_childCount - 1)) {
+                      final currentContext = _keys[index + 1].currentContext;
+                      if (currentContext == null) return;
+                      final box =
+                          currentContext.findRenderObject() as RenderBox;
+                      double correctPixels =
+                          _controller.position.pixels +
+                          (box.localToGlobal(.zero).dy - 60);
+                      print('cor pix = $correctPixels');
+                      _animateScrollTo(correctPixels);
+                    } else if (index == (_childCount - 1)) {
+                      double correctPixels =
+                          _controller.position.pixels -
+                          ((info.topLeft.dy).abs() + 60);
+                      print('cor pix = $correctPixels');
+                      _animateScrollTo(correctPixels);
+                    }
+                  }
+                }
+              },
             );
-          }
-          return VisibilityDetector(
-            key: Key(_id(index)),
-            child: ScrollItem(index, key: assignNewKey()),
-            onVisibilityChanged: (VisibilityInfo info) {
-              if (info.visibleFraction < 1) {
-                print('i== $index  vis fract = ${info.visibleFraction}');
-                print(info.toString());
-              }
-            },
-          );
-        }, childCount: _childCount),
+          },
+          childCount: _childCount + 1,
+          onFinishLayout: (int firstIndex, int secondIndex) {
+            VisibilityDetectorController.instance.notifyNow();
+            print('$firstIndex  - $secondIndex');
+            if (_infos[firstIndex].visibleFraction < 1 &&
+                firstIndex < _keys.length - 1) {
+              final RenderBox renderBox =
+                  _keys[firstIndex + 1].currentContext?.findRenderObject()
+                      as RenderBox;
+              final topLeft = renderBox.localToGlobal(.zero).dy;
+              _animateScrollTo(_controller.position.pixels - (topLeft - 60));
+            }
+          },
+        ),
       ),
     );
   }
@@ -140,23 +209,18 @@ class _ScrollItemState extends State<ScrollItem> {
   }
 }
 
-void _runOnReadyPositionOffset(
-  BuildContext context,
-  void Function(Offset) onReadyOffset,
-) {
-  if (!context.mounted) return;
-
-  final renderBox = context.findRenderObject() as RenderBox?;
-  if (renderBox != null) {
-    onReadyOffset(renderBox.localToGlobal(Offset.zero));
-  }
-  // Wait until the frame is rendered so the RenderBox has a size and position
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!context.mounted) return;
-
-    final renderBox = context.findRenderObject() as RenderBox?;
-    if (renderBox != null) {
-      onReadyOffset(renderBox.localToGlobal(Offset.zero));
-    }
+class CustomSliverChildBuilderDelegate extends SliverChildBuilderDelegate {
+  CustomSliverChildBuilderDelegate(
+    super.builder, {
+    super.childCount,
+    this.onFinishLayout,
   });
+
+  void Function(int, int)? onFinishLayout;
+
+  @override
+  void didFinishLayout(int firstIndex, int lastIndex) {
+    onFinishLayout?.call(firstIndex, lastIndex);
+    super.didFinishLayout(firstIndex, lastIndex);
+  }
 }
