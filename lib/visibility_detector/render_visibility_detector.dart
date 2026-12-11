@@ -26,7 +26,8 @@ mixin RenderVisibilityDetectorBase on RenderObject {
   }
 
   static final Map<Key, VoidCallback> _updates = <Key, VoidCallback>{};
-  static final Map<Key, VisibilityInfo> _lastVisibility = <Key, VisibilityInfo>{};
+  static final Map<Key, VisibilityInfo> _lastVisibility =
+      <Key, VisibilityInfo>{};
 
   /// See [VisibilityDetectorController.notifyNow].
   static void notifyNow() {
@@ -308,7 +309,7 @@ class RenderVisibilityDetector extends RenderProxyBox
   final Key key;
 
   @override
-  Rect? get bounds => hasSize ? semanticBounds : null;
+  Rect? get bounds => (child != null && hasSize) ? semanticBounds : null;
 }
 
 /// The [RenderObject] corresponding to the [SliverVisibilityDetector] widget.
