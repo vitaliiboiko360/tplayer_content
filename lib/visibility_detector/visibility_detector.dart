@@ -204,7 +204,7 @@ class VisibilityInfo {
 
   @override
   String toString() {
-    return 'VisibilityInfo(key: $key, size: $size visibleBounds: $visibleBounds)';
+    return 'VisibilityInfo(key: $key, size: $size visibleBounds: $visibleBounds visibleFraction $visibleFraction)';
   }
 
   @override
