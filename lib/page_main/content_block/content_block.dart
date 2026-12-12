@@ -119,7 +119,7 @@ class _ContentBlockState extends State<ContentBlock> {
           },
           childCount: _childCount + 1,
           onFinishLayout: (int firstIndex, int secondIndex) {
-            print('$firstIndex  - $secondIndex');
+            // print('$firstIndex  - $secondIndex');
             WidgetsBinding.instance.addPostFrameCallback((timestamp) {
               IndexInfo? first;
               IndexInfo? last;
@@ -133,22 +133,22 @@ class _ContentBlockState extends State<ContentBlock> {
                   // print(info.toString());
                   if (first == null) {
                     first = (i: i, info: info);
-                    print(
-                      'first i=$i topLeft ${first.info.topLeft.dy} botRight ${first.info.bottomRight.dy}',
-                    );
+                    // print(
+                    //   'first i=$i topLeft ${first.info.topLeft.dy} botRight ${first.info.bottomRight.dy}',
+                    // );
                   } else if (last == null) {
                     last = (i: i, info: info);
-                    print(
-                      'last i=$i topLeft ${last.info.topLeft.dy} botRight ${last.info.bottomRight.dy}',
-                    );
+                    // print(
+                    //   'last i=$i topLeft ${last.info.topLeft.dy} botRight ${last.info.bottomRight.dy}',
+                    // );
                     break;
                   }
                 } else if (info.visibleFraction == 1) {
                   if (first == null) {
                     first = (i: i, info: info);
-                    print(
-                      'first i=$i visibleFraction = ${info.visibleFraction}',
-                    );
+                    // print(
+                    //   'first i=$i visibleFraction = ${info.visibleFraction}',
+                    // );
                   }
                 }
               }
