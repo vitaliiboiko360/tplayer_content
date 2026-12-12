@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 // ignore: depend_on_referenced_packages
+import 'package:flutter/material.dart';
 import 'package:vector_math/vector_math_64.dart' show Vector3;
 
 import 'package:flutter/foundation.dart';
@@ -58,6 +59,13 @@ mixin RenderVisibilityDetectorBase on RenderObject {
       _processCallbacks,
       Priority.touch,
     );
+  }
+
+  VisibilityInfo getInfo() {
+    if (bounds == null) {
+      VisibilityInfo(key: key);
+    }
+    return _determineVisibility(_layer, bounds!);
   }
 
   /// Executes visibility callbacks for all updated instances.
@@ -261,6 +269,8 @@ mixin RenderVisibilityDetectorBase on RenderObject {
   Matrix4? _lastPaintTransform;
   Rect? _lastPaintClipBounds;
 
+  ContainerLayer? _layer;
+
   @override
   void paint(PaintingContext context, Offset offset) {
     if (onVisibilityChanged != null) {
@@ -277,6 +287,7 @@ mixin RenderVisibilityDetectorBase on RenderObject {
         final ContainerLayer? container = layer is ContainerLayer
             ? layer
             : layer.parent;
+        _layer = container;
         _scheduleUpdate(container);
       });
     }
@@ -309,7 +320,7 @@ class RenderVisibilityDetector extends RenderProxyBox
   final Key key;
 
   @override
-  Rect? get bounds => (child != null && hasSize) ? semanticBounds : null;
+  Rect? get bounds => hasSize ? semanticBounds : null;
 }
 
 /// The [RenderObject] corresponding to the [SliverVisibilityDetector] widget.
