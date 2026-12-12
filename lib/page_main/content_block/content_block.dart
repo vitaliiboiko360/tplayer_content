@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:tplayer_content/state/text_file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tplayer_content/visibility_detector/render_visibility_detector.dart';
 import 'package:tplayer_content/visibility_detector/visibility_detector.dart';
 import 'package:tplayer_content/visibility_detector/visibility_detector_controller.dart';
 
@@ -11,6 +12,8 @@ class ContentBlock extends StatefulWidget {
   @override
   State<StatefulWidget> createState() => _ContentBlockState();
 }
+
+typedef TopBottomCoords = (double, double);
 
 class _ContentBlockState extends State<ContentBlock> {
   late final ScrollController _controller;
@@ -63,12 +66,25 @@ class _ContentBlockState extends State<ContentBlock> {
     curve: Curves.easeOut,
   );
 
+  TopBottomCoords _getTopBottomVieportCoords(index) {
+    BuildContext? currentContext;
+    currentContext = _keys[index].currentContext;
+    if (currentContext == null) return (0.0, 0.0);
+    RenderBox? renderBox = currentContext.findRenderObject() as RenderBox?;
+    if (renderBox == null) return (0.0, 0.0);
+    double top = renderBox.localToGlobal(.zero).dy;
+    // double bottom = renderBox!
+    //     .localToGlobal(renderBox.size.bottomRight(.zero))
+    //     .dy;
+    return (top, 0.0);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Center(
       child: ListView.custom(
         controller: _controller,
-        scrollCacheExtent: ScrollCacheExtent.pixels(0),
+        // scrollCacheExtent: ScrollCacheExtent.pixels(0),
         childrenDelegate: CustomSliverChildBuilderDelegate(
           (BuildContext context, int index) {
             BlocProvider.of<ScrollChildBloc>(
@@ -94,8 +110,9 @@ class _ContentBlockState extends State<ContentBlock> {
               return null;
             }
             return VisibilityDetector(
-              key: Key(_id(index)),
-              child: ScrollItem(index, key: key(index)),
+              // key: Key(_id(index)),
+              key: key(index),
+              child: ScrollItem(index),
               onVisibilityChanged: (VisibilityInfo info) {
                 _infos[index] = info;
                 return;
@@ -135,53 +152,15 @@ class _ContentBlockState extends State<ContentBlock> {
           childCount: _childCount + 1,
           onFinishLayout: (int firstIndex, int secondIndex) {
             print('$firstIndex  - $secondIndex');
-            VisibilityDetectorController.instance.notifyNow();
-            return;
-            if (_infos[firstIndex].visibleFraction < 1 &&
-                firstIndex < _keys.length - 1) {
-              print('before context');
-
-              if (_keys.isEmpty) {
-                print('empty keys');
-                return;
+            WidgetsBinding.instance.addPostFrameCallback((timestamp) {
+              for (int i = firstIndex; i < secondIndex; i++) {
+                VisibilityInfo? info =
+                    (_keys[i].currentContext?.findRenderObject()
+                            as RenderVisibilityDetector)
+                        .getInfo();
+                print('i = $i visbility ${info.visibleFraction}');
               }
-              print(_keys[firstIndex + 1].toString());
-              BuildContext? currentContext;
-              try {
-                currentContext = _keys[firstIndex + 1].currentContext;
-                print('try current context');
-              } catch (e) {
-                print(e);
-                return;
-              }
-              print('checking currentContext');
-              if (currentContext == null) return;
-
-              print('currentContext != null');
-
-              RenderBox? renderBox;
-              try {
-                renderBox = currentContext.findRenderObject() as RenderBox?;
-                print('try render box');
-              } catch (e) {
-                print(e);
-                return;
-              }
-
-              if (renderBox == null) {
-                print('rednerBox is null return');
-                return;
-              }
-              final topLeft = renderBox.localToGlobal(.zero).dy;
-              try {
-                print('before controller scroll attempt');
-                _animateScrollTo(_controller.position.pixels - (topLeft - 60));
-                print('at last controller scroll');
-              } catch (e) {
-                print(e);
-                return;
-              }
-            }
+            });
           },
         ),
       ),
