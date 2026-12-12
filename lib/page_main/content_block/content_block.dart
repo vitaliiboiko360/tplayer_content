@@ -14,6 +14,7 @@ class ContentBlock extends StatefulWidget {
 }
 
 typedef TopBottomCoords = (double, double);
+typedef IndexInfo = ({int i, VisibilityInfo info});
 
 class _ContentBlockState extends State<ContentBlock> {
   late final ScrollController _controller;
@@ -113,52 +114,57 @@ class _ContentBlockState extends State<ContentBlock> {
               // key: Key(_id(index)),
               key: key(index),
               child: ScrollItem(index),
-              onVisibilityChanged: (VisibilityInfo info) {
-                _infos[index] = info;
-                return;
-                if (info.visibleFraction < 1) {
-                  // print(info.topLeft.toString());
-                  // print(info.bottomRight.toString());
-                  // print(info.toString());
-                  if (info.topLeft.dy < 0) {
-                    print(
-                      'i== $index  vis fract = ${info.visibleFraction} topLeft.dy=${info.topLeft.dy}',
-                    );
-                    print(
-                      'pixels before correction = ${_controller.position.pixels}',
-                    );
-                    if (index < (_childCount - 1)) {
-                      final currentContext = _keys[index + 1].currentContext;
-                      if (currentContext == null) return;
-                      final box =
-                          currentContext.findRenderObject() as RenderBox;
-                      double correctPixels =
-                          _controller.position.pixels +
-                          (box.localToGlobal(.zero).dy - 60);
-                      print('cor pix = $correctPixels');
-                      _animateScrollTo(correctPixels);
-                    } else if (index == (_childCount - 1)) {
-                      double correctPixels =
-                          _controller.position.pixels -
-                          ((info.topLeft.dy).abs() + 60);
-                      print('cor pix = $correctPixels');
-                      _animateScrollTo(correctPixels);
-                    }
-                  }
-                }
-              },
+              onVisibilityChanged: (VisibilityInfo info) {},
             );
           },
           childCount: _childCount + 1,
           onFinishLayout: (int firstIndex, int secondIndex) {
             print('$firstIndex  - $secondIndex');
             WidgetsBinding.instance.addPostFrameCallback((timestamp) {
+              IndexInfo? first;
+              IndexInfo? last;
               for (int i = firstIndex; i < secondIndex; i++) {
                 VisibilityInfo? info =
                     (_keys[i].currentContext?.findRenderObject()
                             as RenderVisibilityDetector)
                         .getInfo();
-                print('i = $i visbility ${info.visibleFraction}');
+                if (info.visibleFraction < 1 && info.visibleFraction > 0) {
+                  // print('i === $i');
+                  // print(info.toString());
+                  if (first == null) {
+                    first = (i: i, info: info);
+                    print(
+                      'first i=$i topLeft ${first.info.topLeft.dy} botRight ${first.info.bottomRight.dy}',
+                    );
+                  } else if (last == null) {
+                    last = (i: i, info: info);
+                    print(
+                      'last i=$i topLeft ${last.info.topLeft.dy} botRight ${last.info.bottomRight.dy}',
+                    );
+                    break;
+                  }
+                } else if (info.visibleFraction == 1) {
+                  if (first == null) {
+                    first = (i: i, info: info);
+                    print(
+                      'first i=$i visibleFraction = ${info.visibleFraction}',
+                    );
+                  }
+                }
+              }
+              if (first != null &&
+                  last != null &&
+                  first.i < last.i &&
+                  first.info.visibleFraction < 1) {
+                _animateScrollTo(
+                  _controller.position.pixels +
+                      (60 - first.info.bottomRight.dy).abs(),
+                );
+                return;
+              } else if (first != null && first.info.visibleFraction < 1) {
+                // _animateScrollTo(
+                //   _controller.position.pixels - first.info.topLeft.dy,
+                // );
               }
             });
           },
