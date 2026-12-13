@@ -1,12 +1,8 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
 import 'package:tplayer_content/state/text_file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tplayer_content/visibility_detector/render_visibility_detector.dart';
 import 'package:tplayer_content/visibility_detector/visibility_detector.dart';
-import 'package:tplayer_content/visibility_detector/visibility_detector_controller.dart';
 
 class ContentBlock extends StatefulWidget {
   @override
@@ -24,10 +20,6 @@ class _ContentBlockState extends State<ContentBlock> {
   late List<GlobalKey> _keys;
 
   GlobalKey key(int i) => _keys[i];
-  final int _currentIndex = 0;
-  final int _currentPixels = 0;
-
-  late List<VisibilityInfo> _infos;
 
   void _onScroll() {
     // print(
@@ -50,16 +42,10 @@ class _ContentBlockState extends State<ContentBlock> {
   @override
   void initState() {
     _keys = List<GlobalKey>.generate(_childCount, (_) => GlobalKey());
-    _infos = List<VisibilityInfo>.filled(
-      _childCount,
-      VisibilityInfo(key: Key(_id(0))),
-    );
     _controller = ScrollController();
     _controller.addListener(_onScroll);
     super.initState();
   }
-
-  String _id(int i) => 'vsbl-dtcr-wdgt-ctn-blk-$i';
 
   void _animateScrollTo(double correctPixels) => _controller.position.animateTo(
     correctPixels,
@@ -67,34 +53,17 @@ class _ContentBlockState extends State<ContentBlock> {
     curve: Curves.easeOut,
   );
 
-  TopBottomCoords _getTopBottomVieportCoords(index) {
-    BuildContext? currentContext;
-    currentContext = _keys[index].currentContext;
-    if (currentContext == null) return (0.0, 0.0);
-    RenderBox? renderBox = currentContext.findRenderObject() as RenderBox?;
-    if (renderBox == null) return (0.0, 0.0);
-    double top = renderBox.localToGlobal(.zero).dy;
-    // double bottom = renderBox!
-    //     .localToGlobal(renderBox.size.bottomRight(.zero))
-    //     .dy;
-    return (top, 0.0);
-  }
-
   @override
   Widget build(BuildContext context) {
     return Center(
       child: ListView.custom(
         controller: _controller,
-        // scrollCacheExtent: ScrollCacheExtent.pixels(0),
         childrenDelegate: CustomSliverChildBuilderDelegate(
           (BuildContext context, int index) {
             BlocProvider.of<ScrollChildBloc>(
               context,
               listen: false,
             ).add(ScrollChildAdd(index));
-            if (index == 0) {
-              // print('i = ${index} ${_controller.position.pixels}');
-            }
             // last item is filler of remaining space
             if (index == (_childCount)) {
               return ConstrainedBox(
@@ -111,10 +80,12 @@ class _ContentBlockState extends State<ContentBlock> {
               return null;
             }
             return VisibilityDetector(
-              // key: Key(_id(index)),
               key: key(index),
               child: ScrollItem(index),
-              onVisibilityChanged: (VisibilityInfo info) {},
+              onVisibilityChanged: (VisibilityInfo info) {
+                // TD: this callback is necessary, for the RenderVisibilityDetector.paint to set _layer
+                // that layer is used in _determineVisility to return VisibilityInfo
+              },
             );
           },
           childCount: _childCount + 1,
@@ -146,9 +117,6 @@ class _ContentBlockState extends State<ContentBlock> {
                 } else if (info.visibleFraction == 1) {
                   if (first == null) {
                     first = (i: i, info: info);
-                    // print(
-                    //   'first i=$i visibleFraction = ${info.visibleFraction}',
-                    // );
                   }
                 }
               }
