@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:tplayer_content/data/model/text_line.dart';
 import 'package:tplayer_content/page_main/text_line/text_line.dart';
@@ -33,15 +35,19 @@ class CustomSliverChildBuilderDelegate extends SliverChildBuilderDelegate {
 
 class _LinesBlockState extends State<LinesBlock> {
   late final ScrollController _controller;
-  final int _childCount = 20;
-  late List<GlobalKey> _keys;
-  GlobalKey key(int i) => _keys[i];
+  final List<GlobalKey> _keys = List<GlobalKey>.empty(growable: true);
+  GlobalKey key(int i) {
+    if (i < _keys.length) return _keys[i];
+    _keys.addAll(
+      List<GlobalKey>.generate((i - _keys.length) + 1, (_) => GlobalKey()),
+    );
+    return _keys[i];
+  }
 
   final String _emptyLinesTitle = 'Open .json text file';
 
   @override
   void initState() {
-    _keys = List<GlobalKey>.generate(_childCount, (_) => GlobalKey());
     _controller = ScrollController();
     super.initState();
   }
@@ -82,7 +88,7 @@ class _LinesBlockState extends State<LinesBlock> {
         ),
       );
     }
-
+    int childCount = textLines.length;
     return Center(
       child: ListView.custom(
         controller: _controller,
@@ -93,7 +99,7 @@ class _LinesBlockState extends State<LinesBlock> {
               listen: false,
             ).add(ScrollChildAdd(index));
             // last item is filler of remaining space
-            if (index == (_childCount)) {
+            if (index == (childCount)) {
               return ConstrainedBox(
                 constraints: BoxConstraints(
                   minHeight: 0,
@@ -104,13 +110,13 @@ class _LinesBlockState extends State<LinesBlock> {
                 ),
               );
             }
-            if (index > (_childCount + 1)) {
+            if (index > (childCount + 1)) {
               return null;
             }
             return Center(
               child: VisibilityDetector(
                 key: key(index),
-                child: TextLine(index.toString()),
+                child: TextLine(textLines[index].text),
                 onVisibilityChanged: (VisibilityInfo info) {
                   // TD: this callback is necessary, for the RenderVisibilityDetector.paint to set _layer
                   // that layer is used in _determineVisility to return VisibilityInfo
@@ -118,13 +124,13 @@ class _LinesBlockState extends State<LinesBlock> {
               ),
             );
           },
-          childCount: _childCount + 1,
+          childCount: childCount + 1,
           onFinishLayout: (int firstIndex, int secondIndex) {
             // print('$firstIndex  - $secondIndex');
             WidgetsBinding.instance.addPostFrameCallback((timestamp) {
               IndexInfo? first;
               IndexInfo? last;
-              for (int i = firstIndex; i < secondIndex; i++) {
+              for (int i = firstIndex; i < min(childCount, secondIndex); i++) {
                 VisibilityInfo? info =
                     (_keys[i].currentContext?.findRenderObject()
                             as RenderVisibilityDetector)
