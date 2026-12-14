@@ -7,17 +7,15 @@ import 'package:file_picker_platform_interface/file_picker_platform_interface.da
 
 class FilePicker {
   static void openFilePicker(
-    void Function(Uint8List)? onData /* = onDataDefault */,
+    void Function(PlatformFile)? onFileOpen /* = onDataDefault */,
   ) {
     Future<PlatformFile?> fileOrNull = FilePickerPlatform.instance.pickFile();
 
     fileOrNull.then((PlatformFile? platformFile) {
       if (platformFile == null) return;
 
-      if (onData != null) {
-        platformFile.readAsBytes().then((Uint8List data) {
-          onData.call(data);
-        });
+      if (onFileOpen != null) {
+        onFileOpen(platformFile);
       }
     });
     return;
