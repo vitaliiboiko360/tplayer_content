@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tplayer_content/data/model/text_line.dart';
 import 'package:tplayer_content/page_main/text_line/text_line.dart';
 import 'package:tplayer_content/state/text_file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -36,6 +37,8 @@ class _LinesBlockState extends State<LinesBlock> {
   late List<GlobalKey> _keys;
   GlobalKey key(int i) => _keys[i];
 
+  String _emptyLinesTitle = 'Open .json text file';
+
   @override
   void initState() {
     _keys = List<GlobalKey>.generate(_childCount, (_) => GlobalKey());
@@ -51,6 +54,35 @@ class _LinesBlockState extends State<LinesBlock> {
 
   @override
   Widget build(BuildContext context) {
+    List<TextLineDataModel> textLines = BlocProvider.of<TextFileBloc>(
+      context,
+      listen: true,
+    ).state;
+
+    if (textLines.isEmpty) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.tertiaryContainer,
+        ),
+        child: Row(
+          crossAxisAlignment: .center,
+          mainAxisAlignment: .center,
+          children: [
+            SizedBox(
+              height: 60,
+              child: Text(
+                _emptyLinesTitle,
+                style: TextStyle(
+                  fontSize: 18,
+                  color: Theme.of(context).colorScheme.onTertiaryContainer,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Center(
       child: ListView.custom(
         controller: _controller,
