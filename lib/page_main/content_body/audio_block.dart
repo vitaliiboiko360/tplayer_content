@@ -29,7 +29,7 @@ class _AudioBlockState extends State<AudioBlock> {
     if (isInitialized) {
       return 'Audio file: $fileName';
     }
-    return 'Open mp3 audio file';
+    return 'Open .mp3 audio file';
   }
 
   @override
@@ -60,7 +60,7 @@ class _AudioBlockState extends State<AudioBlock> {
                         ),
                         style: TextStyle(
                           fontSize: 18,
-                          color: Theme.of(context).primaryColor,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                     ),
