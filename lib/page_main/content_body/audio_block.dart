@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tplayer_content/audio/audio.dart';
-import 'package:tplayer_content/page_main/content_body/audio_block.dart';
+
+const double kAudioBlockHeightEmpty = 60;
+const double kAudioBlockHeightFull = 120;
 
 class AudioBlock extends StatefulWidget {
   const AudioBlock({super.key});
@@ -34,37 +36,66 @@ class _AudioBlockState extends State<AudioBlock> {
   Widget build(BuildContext context) {
     return BlocBuilder<AudioBloc, AudioBlockState>(
       builder: (BuildContext context, AudioBlockState audioState) {
-        return Column(
-          children: [
-            Row(
-              children: [
-                Text(_textTitle(audioState.isInitialized, audioState.fileName)),
-              ],
+        return SizedBox(
+          height: audioState.isInitialized
+              ? kAudioBlockHeightFull
+              : kAudioBlockHeightEmpty,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primaryContainer,
             ),
-            if (audioState.isInitialized)
-              Row(
-                children: [
-                  SizedBox(
-                    width: 800,
-                    child: SingleChildScrollView(
-                      child: SizedBox(
-                        width: 1000,
-                        child: Slider(
-                          value: _currentSliderPrimaryValue,
-                          secondaryTrackValue: _currentSliderSecondaryValue,
-                          label: _currentSliderPrimaryValue.round().toString(),
-                          onChanged: (double value) {
-                            setState(() {
-                              _currentSliderPrimaryValue = value;
-                            });
-                          },
+            child: Column(
+              mainAxisSize: .min,
+              mainAxisAlignment: .center,
+              children: [
+                Row(
+                  mainAxisAlignment: .center,
+                  crossAxisAlignment: .center,
+                  children: [
+                    Align(
+                      child: Text(
+                        _textTitle(
+                          audioState.isInitialized,
+                          audioState.fileName,
+                        ),
+                        style: TextStyle(
+                          fontSize: 18,
+                          color: Theme.of(context).primaryColor,
                         ),
                       ),
                     ),
+                  ],
+                ),
+                if (audioState.isInitialized)
+                  Row(
+                    mainAxisSize: .min,
+                    children: [
+                      SizedBox(
+                        width: 800,
+                        child: SingleChildScrollView(
+                          scrollDirection: .horizontal,
+                          child: SizedBox(
+                            width: 1000,
+                            child: Slider(
+                              value: _currentSliderPrimaryValue,
+                              secondaryTrackValue: _currentSliderSecondaryValue,
+                              label: _currentSliderPrimaryValue
+                                  .round()
+                                  .toString(),
+                              onChanged: (double value) {
+                                setState(() {
+                                  _currentSliderPrimaryValue = value;
+                                });
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-          ],
+              ],
+            ),
+          ),
         );
       },
     );

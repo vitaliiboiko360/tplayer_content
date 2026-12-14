@@ -75,13 +75,15 @@ class _LinesBlockState extends State<LinesBlock> {
             if (index > (_childCount + 1)) {
               return null;
             }
-            return VisibilityDetector(
-              key: key(index),
-              child: TextLine(index.toString()),
-              onVisibilityChanged: (VisibilityInfo info) {
-                // TD: this callback is necessary, for the RenderVisibilityDetector.paint to set _layer
-                // that layer is used in _determineVisility to return VisibilityInfo
-              },
+            return Center(
+              child: VisibilityDetector(
+                key: key(index),
+                child: TextLine(index.toString()),
+                onVisibilityChanged: (VisibilityInfo info) {
+                  // TD: this callback is necessary, for the RenderVisibilityDetector.paint to set _layer
+                  // that layer is used in _determineVisility to return VisibilityInfo
+                },
+              ),
             );
           },
           childCount: _childCount + 1,
