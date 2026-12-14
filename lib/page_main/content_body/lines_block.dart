@@ -37,7 +37,7 @@ class _LinesBlockState extends State<LinesBlock> {
   late List<GlobalKey> _keys;
   GlobalKey key(int i) => _keys[i];
 
-  String _emptyLinesTitle = 'Open .json text file';
+  final String _emptyLinesTitle = 'Open .json text file';
 
   @override
   void initState() {
@@ -62,7 +62,7 @@ class _LinesBlockState extends State<LinesBlock> {
     if (textLines.isEmpty) {
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.tertiaryContainer,
+          color: Theme.of(context).colorScheme.secondaryContainer,
         ),
         child: Row(
           crossAxisAlignment: .center,
@@ -74,7 +74,7 @@ class _LinesBlockState extends State<LinesBlock> {
                 _emptyLinesTitle,
                 style: TextStyle(
                   fontSize: 18,
-                  color: Theme.of(context).colorScheme.onTertiaryContainer,
+                  color: Theme.of(context).colorScheme.onSecondaryContainer,
                 ),
               ),
             ),
