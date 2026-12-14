@@ -2,13 +2,15 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
+import 'package:file_picker_platform_interface/file_picker_platform_interface.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:tplayer_content/data/model/text_line.dart';
 import 'package:tplayer_content/file_picker/file_picker.dart';
-import 'package:tplayer_content/page_main/content_block/content_block.dart';
+import 'package:tplayer_content/page_main/content_body/content_body.dart';
+import 'package:tplayer_content/page_main/content_body/lines_block.dart';
 import 'package:tplayer_content/state/text_file.dart';
 
 class PageMain extends StatelessWidget {
@@ -41,7 +43,7 @@ class _MainState extends State<Main> {
   }
 
   void _onClickOpen(BuildContext context) {
-    FilePicker.openFilePicker((Uint8List dataFromFile) {
+    void onFileJson(Uint8List dataFromFile) {
       try {
         final json = jsonDecode(utf8.decode(dataFromFile));
         setState(() {
@@ -69,6 +71,14 @@ class _MainState extends State<Main> {
         data.add(TextLineDataModel(text: e.toString()));
         BlocProvider.of<TextFileBloc>(context).add(TextFileUpdate(data));
       }
+    }
+
+    FilePicker.openFilePicker((PlatformFile platformFile) {
+      if (platformFile.extension == 'json') {
+        platformFile.readAsBytes().then((Uint8List data) {
+          onFileJson.call(data);
+        });
+      }
     });
   }
 
@@ -76,7 +86,7 @@ class _MainState extends State<Main> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWithScrollChildrenInfo(widget.title),
-      body: ContentBlock(),
+      body: ContentBody(),
       floatingActionButton: Stack(
         children: [
           Align(

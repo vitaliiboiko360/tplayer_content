@@ -1,49 +1,45 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tplayer_content/page_main/text_line/text_line.dart';
 import 'package:tplayer_content/state/text_file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tplayer_content/visibility_detector/render_visibility_detector.dart';
 import 'package:tplayer_content/visibility_detector/visibility_detector.dart';
 
-class ContentBlock extends StatefulWidget {
-  @override
-  State<StatefulWidget> createState() => _ContentBlockState();
-}
-
-typedef TopBottomCoords = (double, double);
 typedef IndexInfo = ({int i, VisibilityInfo info});
 
-class _ContentBlockState extends State<ContentBlock> {
-  late final ScrollController _controller;
+class LinesBlock extends StatefulWidget {
+  const LinesBlock({super.key});
 
-  final int _childCount = 20;
+  @override
+  State<StatefulWidget> createState() => _LinesBlockState();
+}
 
-  late List<GlobalKey> _keys;
+class CustomSliverChildBuilderDelegate extends SliverChildBuilderDelegate {
+  CustomSliverChildBuilderDelegate(
+    super.builder, {
+    super.childCount,
+    this.onFinishLayout,
+  });
 
-  GlobalKey key(int i) => _keys[i];
+  void Function(int, int)? onFinishLayout;
 
-  void _onScroll() {
-    // print(
-    //   'pix=${_controller.position.pixels} \tmax= ${_controller.position.maxScrollExtent} min=${_controller.position.minScrollExtent} ',
-    // );
-
-    for (int i = 0; i < _keys.length; i++) {
-      final currentContext = _keys[i].currentContext;
-      if (currentContext == null) continue;
-      final box = currentContext.findRenderObject() as RenderBox;
-
-      final topLeft = box.localToGlobal(.zero).dy;
-      double correctPixels = _controller.position.pixels - topLeft;
-      // _controller.position.correctPixels(correctPixels);
-
-      break;
-    }
+  @override
+  void didFinishLayout(int firstIndex, int lastIndex) {
+    onFinishLayout?.call(firstIndex, lastIndex);
+    super.didFinishLayout(firstIndex, lastIndex);
   }
+}
+
+class _LinesBlockState extends State<LinesBlock> {
+  late final ScrollController _controller;
+  final int _childCount = 20;
+  late List<GlobalKey> _keys;
+  GlobalKey key(int i) => _keys[i];
 
   @override
   void initState() {
     _keys = List<GlobalKey>.generate(_childCount, (_) => GlobalKey());
     _controller = ScrollController();
-    _controller.addListener(_onScroll);
     super.initState();
   }
 
@@ -81,7 +77,7 @@ class _ContentBlockState extends State<ContentBlock> {
             }
             return VisibilityDetector(
               key: key(index),
-              child: ScrollItem(index),
+              child: TextLine(index.toString()),
               onVisibilityChanged: (VisibilityInfo info) {
                 // TD: this callback is necessary, for the RenderVisibilityDetector.paint to set _layer
                 // that layer is used in _determineVisility to return VisibilityInfo
@@ -100,18 +96,10 @@ class _ContentBlockState extends State<ContentBlock> {
                             as RenderVisibilityDetector)
                         .getInfo();
                 if (info.visibleFraction < 1 && info.visibleFraction > 0) {
-                  // print('i === $i');
-                  // print(info.toString());
                   if (first == null) {
                     first = (i: i, info: info);
-                    // print(
-                    //   'first i=$i topLeft ${first.info.topLeft.dy} botRight ${first.info.bottomRight.dy}',
-                    // );
                   } else if (last == null) {
                     last = (i: i, info: info);
-                    // print(
-                    //   'last i=$i topLeft ${last.info.topLeft.dy} botRight ${last.info.bottomRight.dy}',
-                    // );
                     break;
                   }
                 } else if (info.visibleFraction == 1) {
@@ -129,89 +117,11 @@ class _ContentBlockState extends State<ContentBlock> {
                       (60 - first.info.bottomRight.dy).abs(),
                 );
                 return;
-              } else if (first != null && first.info.visibleFraction < 1) {
-                // _animateScrollTo(
-                //   _controller.position.pixels - first.info.topLeft.dy,
-                // );
-              }
+              } else if (first != null && first.info.visibleFraction < 1) {}
             });
           },
         ),
       ),
     );
-  }
-}
-
-class ScrollItem extends StatefulWidget {
-  ScrollItem(this.index, {super.key});
-  int index;
-
-  @override
-  State<ScrollItem> createState() => _ScrollItemState();
-}
-
-class _ScrollItemState extends State<ScrollItem> {
-  void Function()? onDispose;
-
-  late ScrollChildBloc _bloc;
-
-  @override
-  void dispose() {
-    // print('widget.dispose = ${widget.index}');
-    _bloc.add(ScrollChildDelete(widget.index));
-    super.dispose();
-  }
-
-  @override
-  void didChangeDependencies() {
-    _bloc = BlocProvider.of<ScrollChildBloc>(context);
-    super.didChangeDependencies();
-  }
-
-  @override
-  void initState() {
-    onDispose = () {
-      print('dispose = ${widget.index}');
-      BlocProvider.of<ScrollChildBloc>(context)
-          .add(ScrollChildDelete(widget.index));
-    };
-
-    super.initState();
-  }
-
-  double _getHeight() {
-    return 150 + (50 * (widget.index % 3));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Colors.grey, width: 1)),
-      ),
-      child: SizedBox(
-        height: _getHeight(),
-        child: Align(
-          alignment: .center,
-          child: Text(widget.index.toString(), style: TextStyle(fontSize: 26)),
-        ),
-      ),
-    );
-  }
-}
-
-class CustomSliverChildBuilderDelegate extends SliverChildBuilderDelegate {
-  CustomSliverChildBuilderDelegate(
-    super.builder, {
-    super.childCount,
-    this.onFinishLayout,
-  });
-
-  void Function(int, int)? onFinishLayout;
-
-  @override
-  void didFinishLayout(int firstIndex, int lastIndex) {
-    onFinishLayout?.call(firstIndex, lastIndex);
-    super.didFinishLayout(firstIndex, lastIndex);
   }
 }
