@@ -1,14 +1,8 @@
-// Copyright 2018 the Dart project authors.
-//
-// Use of this source code is governed by a BSD-style
-// license that can be found in the LICENSE file or at
-// https://developers.google.com/open-source/licenses/bsd
-
 import 'dart:async';
 import 'dart:math' as math;
 
 // ignore: depend_on_referenced_packages
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vector_math/vector_math_64.dart' show Vector3;
 
 import 'package:flutter/foundation.dart';
