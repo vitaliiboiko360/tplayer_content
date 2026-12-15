@@ -6,7 +6,7 @@ class TextLine extends StatelessWidget {
   TextLine(this.textLineDataModel);
 
   Widget _flexible(int flexValue, Widget child) =>
-      Flexible(flex: flexValue, child: child);
+      Flexible(flex: flexValue, fit: FlexFit.tight, child: child);
 
   Widget _verticalDivider(BuildContext context) => Padding(
     padding: .all(3),
@@ -34,45 +34,44 @@ class TextLine extends StatelessWidget {
         color: Theme.of(context).colorScheme.secondaryContainer,
         borderRadius: .all(.circular(10)),
       ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 1000),
-        child: Row(
-          spacing: 10,
-          mainAxisSize: .max,
-          children: [
-            _flexible(1, AudioField(textLineDataModel.audioStart)),
-            _flexible(
-              12,
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10),
-                margin: EdgeInsets.symmetric(horizontal: 5),
-                decoration: BoxDecoration(
-                  border: .symmetric(
-                    vertical: .new(
-                      color: Theme.of(context).colorScheme.secondaryFixedDim,
-                    ),
+      child: Row(
+        spacing: 0,
+        mainAxisAlignment: .start,
+        mainAxisSize: .max,
+        children: [
+          _flexible(1, AudioField(textLineDataModel.audioStart)),
+          _flexible(
+            12,
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 10),
+              margin: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+              decoration: BoxDecoration(
+                border: .symmetric(
+                  vertical: .new(
+                    color: Theme.of(context).colorScheme.secondaryFixedDim,
                   ),
                 ),
-                child: Row(
-                  mainAxisSize: .max,
-                  children: [_flexible(1, TextField(textLineDataModel.text))],
-                ),
+              ),
+              child: Row(
+                mainAxisSize: .max,
+                children: [_flexible(1, TextField(textLineDataModel.text))],
               ),
             ),
-            _flexible(1, AudioField(textLineDataModel.audioEnd)),
-          ],
-        ),
+          ),
+          _flexible(1, AudioField(textLineDataModel.audioEnd)),
+        ],
       ),
     );
   }
 }
 
 class AudioField extends StatelessWidget {
-  AudioField(this.number);
+  AudioField(this.number, {super.key});
   double number;
   @override
   Widget build(BuildContext context) {
     return Align(
+      alignment: .center,
       child: LayoutBuilder(
         builder: (context, constraints) {
           return Text(
@@ -94,14 +93,11 @@ class TextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: .center,
-      child: Text(
-        string,
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.onSecondaryContainer,
-          fontSize: 22,
-        ),
+    return Text(
+      string,
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.onSecondaryContainer,
+        fontSize: 22,
       ),
     );
   }
