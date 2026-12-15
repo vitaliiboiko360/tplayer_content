@@ -46,9 +46,16 @@ class _LinesBlockState extends State<LinesBlock> {
 
   final String _emptyLinesTitle = 'Open .json text file';
 
+  double _topOffsetY = 0;
+
   @override
   void initState() {
     _controller = ScrollController();
+    WidgetsBinding.instance.addPostFrameCallback((Duration duration) {
+      final renderBox = context.findRenderObject() as RenderBox;
+      final topOffseY = renderBox.localToGlobal(.zero).dy;
+      _topOffsetY = topOffseY;
+    });
     super.initState();
   }
 
@@ -130,7 +137,6 @@ class _LinesBlockState extends State<LinesBlock> {
               WidgetsBinding.instance.addPostFrameCallback((timestamp) {
                 IndexInfo? first;
                 IndexInfo? last;
-                return;
                 for (
                   int i = firstIndex;
                   i < min(childCount, secondIndex);
@@ -159,7 +165,7 @@ class _LinesBlockState extends State<LinesBlock> {
                     first.info.visibleFraction < 1) {
                   _animateScrollTo(
                     _controller.position.pixels +
-                        (60 - first.info.bottomRight.dy).abs(),
+                        (_topOffsetY - first.info.bottomRight.dy).abs(),
                   );
                   return;
                 } else if (first != null && first.info.visibleFraction < 1) {}
