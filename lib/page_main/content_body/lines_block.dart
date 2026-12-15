@@ -116,7 +116,7 @@ class _LinesBlockState extends State<LinesBlock> {
             return Center(
               child: VisibilityDetector(
                 key: key(index),
-                child: TextLine(textLines[index].text),
+                child: TextLine(textLines[index]),
                 onVisibilityChanged: (VisibilityInfo info) {
                   // TD: this callback is necessary, for the RenderVisibilityDetector.paint to set _layer
                   // that layer is used in _determineVisility to return VisibilityInfo
@@ -130,6 +130,7 @@ class _LinesBlockState extends State<LinesBlock> {
             WidgetsBinding.instance.addPostFrameCallback((timestamp) {
               IndexInfo? first;
               IndexInfo? last;
+              return;
               for (int i = firstIndex; i < min(childCount, secondIndex); i++) {
                 VisibilityInfo? info =
                     (_keys[i].currentContext?.findRenderObject()
