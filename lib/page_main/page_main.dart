@@ -6,6 +6,7 @@ import 'package:file_picker_platform_interface/file_picker_platform_interface.da
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tplayer_content/audio/audio.dart';
 
 import 'package:tplayer_content/data/model/text_line.dart';
 import 'package:tplayer_content/file_picker/file_picker.dart';
@@ -73,10 +74,20 @@ class _MainState extends State<Main> {
       }
     }
 
+    void onFileMp3(Uint8List dataFromFile, String fileName) {
+      BlocProvider.of<AudioBloc>(context)
+          .add(AddAudioSource(fileName, dataFromFile as List<int>));
+    }
+
     FilePicker.openFilePicker((PlatformFile platformFile) {
       if (platformFile.extension == 'json') {
         platformFile.readAsBytes().then((Uint8List data) {
           onFileJson.call(data);
+        });
+      }
+      if (platformFile.extension == 'mp3') {
+        platformFile.readAsBytes().then((Uint8List data) {
+          onFileMp3.call(data, platformFile.name);
         });
       }
     });
