@@ -33,8 +33,14 @@ final class AudioPause extends AudioEvent {}
 class AudioBloc extends Bloc<AudioEvent, AudioBlockState> {
   AudioBloc() : super(AudioBlockState()) {
     on<AddAudioSource>((event, emit) {
-      _player.setAudioSource(InMemoryAudioSource(event.bytes));
       state.fileName = event.fileName;
+      try {
+        _player.setAudioSource(InMemoryAudioSource(event.bytes));
+      } catch (e) {
+        state.isError = true;
+        state.errorMessage = e.toString();
+        emit(AudioBlockState.copyFrom(state));
+      }
       state.isInitialized = true;
       emit(AudioBlockState.copyFrom(state));
     });
@@ -63,16 +69,22 @@ class AudioBlockState {
     this.isPlaying = false,
     this.isInitialized = false,
     this.fileName = '',
+    this.isError = false,
+    this.errorMessage = '',
   });
   bool isPlaying;
   bool isInitialized;
   String fileName;
+  bool isError;
+  String errorMessage;
 
   factory AudioBlockState.copyFrom(AudioBlockState other) {
     return AudioBlockState(
       isPlaying: other.isPlaying,
       isInitialized: other.isInitialized,
       fileName: other.fileName,
+      isError: other.isError,
+      errorMessage: other.errorMessage,
     );
   }
 }
