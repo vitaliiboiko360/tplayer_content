@@ -36,6 +36,10 @@ class _AudioBlockState extends State<AudioBlock> {
   Widget build(BuildContext context) {
     return BlocBuilder<AudioBloc, AudioBlockState>(
       builder: (BuildContext context, AudioBlockState audioState) {
+        if (audioState.isError) {
+          return errorWidget(context, audioState);
+        }
+
         return SizedBox(
           height: audioState.isInitialized
               ? kAudioBlockHeightFull
@@ -101,3 +105,36 @@ class _AudioBlockState extends State<AudioBlock> {
     );
   }
 }
+
+Widget errorWidget(
+  BuildContext context,
+  AudioBlockState audioState,
+) => SizedBox(
+  height: kAudioBlockHeightEmpty,
+  child: DecoratedBox(
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.primaryContainer,
+    ),
+    child: Column(
+      mainAxisSize: .min,
+      mainAxisAlignment: .center,
+      children: [
+        Row(
+          mainAxisAlignment: .center,
+          crossAxisAlignment: .center,
+          children: [
+            Align(
+              child: Text(
+                'File: ${audioState.fileName} Error: ${audioState.errorMessage}',
+                style: TextStyle(
+                  fontSize: 18,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ),
+);
