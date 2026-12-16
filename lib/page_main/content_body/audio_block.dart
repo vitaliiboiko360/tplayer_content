@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tplayer_content/audio/audio.dart';
+import 'package:tplayer_content/page_main/content_body/audio_range_slider.dart';
 
 const double kAudioBlockHeightEmpty = 60;
-const double kAudioBlockHeightFull = 120;
 
 class AudioBlock extends StatefulWidget {
   const AudioBlock({super.key});
@@ -15,22 +15,10 @@ class AudioBlock extends StatefulWidget {
 class _AudioBlockState extends State<AudioBlock> {
   @override
   void initState() {
-    // BlocProvider.of<AudioBloc>(
-    //   context,
-    //   listen: false,
-    // ).add(AddAudioSource('', []));
     super.initState();
   }
 
-  double _currentSliderPrimaryValue = 0.2;
-  double _currentSliderSecondaryValue = 0.5;
-
-  String _textTitle(bool isInitialized, String fileName) {
-    if (isInitialized) {
-      return 'Audio file: $fileName';
-    }
-    return 'Open .mp3 audio file';
-  }
+  final String _textTitle = 'Open .mp3 audio file';
 
   @override
   Widget build(BuildContext context) {
@@ -40,10 +28,12 @@ class _AudioBlockState extends State<AudioBlock> {
           return errorWidget(context, audioState);
         }
 
+        if (true || audioState.isInitialized) {
+          return AudioRangeSlider();
+        }
+
         return SizedBox(
-          height: audioState.isInitialized
-              ? kAudioBlockHeightFull
-              : kAudioBlockHeightEmpty,
+          height: kAudioBlockHeightEmpty,
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.primaryContainer,
@@ -58,10 +48,7 @@ class _AudioBlockState extends State<AudioBlock> {
                   children: [
                     Align(
                       child: Text(
-                        _textTitle(
-                          audioState.isInitialized,
-                          audioState.fileName,
-                        ),
+                        _textTitle,
                         style: TextStyle(
                           fontSize: 18,
                           color: Theme.of(context).colorScheme.primary,
@@ -70,33 +57,6 @@ class _AudioBlockState extends State<AudioBlock> {
                     ),
                   ],
                 ),
-                if (audioState.isInitialized)
-                  Row(
-                    mainAxisSize: .min,
-                    children: [
-                      SizedBox(
-                        width: 800,
-                        child: SingleChildScrollView(
-                          scrollDirection: .horizontal,
-                          child: SizedBox(
-                            width: 1000,
-                            child: Slider(
-                              value: _currentSliderPrimaryValue,
-                              secondaryTrackValue: _currentSliderSecondaryValue,
-                              label: _currentSliderPrimaryValue
-                                  .round()
-                                  .toString(),
-                              onChanged: (double value) {
-                                setState(() {
-                                  _currentSliderPrimaryValue = value;
-                                });
-                              },
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
               ],
             ),
           ),
