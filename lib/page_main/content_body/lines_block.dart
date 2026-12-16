@@ -59,6 +59,12 @@ class _LinesBlockState extends State<LinesBlock> {
     super.initState();
   }
 
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   void _animateScrollTo(double correctPixels) => _controller.position.animateTo(
     correctPixels,
     duration: Duration(milliseconds: 100),
