@@ -54,6 +54,12 @@ class _ContentBlockState extends State<ContentBlock> {
   );
 
   @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Center(
       child: ListView.custom(
