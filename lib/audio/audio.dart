@@ -71,7 +71,7 @@ class AudioBlockState {
     this.isPlaying = false,
     this.isInitialized = false,
     this.fileName = '',
-    this.audioDuration = 420.7,
+    this.audioDuration = 453.7,
     this.isError = false,
     this.errorMessage = '',
   });
