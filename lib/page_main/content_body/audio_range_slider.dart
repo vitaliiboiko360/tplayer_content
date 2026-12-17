@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tplayer_content/audio/audio.dart';
+import 'package:flutter/services.dart';
 
 const double kAudioBlockHeightFull = 120;
 
@@ -33,109 +34,96 @@ class _AudioRangeState extends State<AudioRangeSlider> {
             children: [
               SizedBox(
                 width: 1000,
-                child: Row(
+                child: Column(
+                  mainAxisSize: .max,
+                  mainAxisAlignment: .center,
+                  crossAxisAlignment: .center,
                   children: [
-                    Flexible(
-                      flex: 1,
-                      child: Column(
-                        mainAxisSize: .max,
-                        mainAxisAlignment: .center,
-                        children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                flex: 1,
-                                child: SliderTheme(
-                                  data: sliderThemeData(context),
-                                  child: RangeSlider(
-                                    min: 0,
-                                    max: 60,
-                                    values: _range,
-                                    labels: RangeLabels(
-                                      _range.start.round().toString(),
-                                      _range.end.round().toString(),
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 1,
+                          child: SliderTheme(
+                            data: sliderThemeData(context),
+                            child: RangeSlider(
+                              min: 0,
+                              max: 60,
+                              divisions: 6000,
+                              values: _range,
+                              labels: RangeLabels(
+                                _range.start.toStringAsFixed(2),
+                                _range.end.toStringAsFixed(2),
+                              ),
+                              onChanged: (RangeValues values) {
+                                setState(() {
+                                  _range = RangeValues(
+                                    double.parse(
+                                      values.start.toStringAsFixed(2),
                                     ),
-                                    onChanged: (RangeValues values) {
-                                      setState(() {
-                                        _range = values;
-                                      });
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ],
+                                    double.parse(values.end.toStringAsFixed(2)),
+                                  );
+                                });
+                              },
+                            ),
                           ),
-                          Row(
-                            spacing: 15,
-                            children: [
-                              Spacer(flex: 7),
-                              Flexible(
-                                flex: 2,
-                                child: IconButton(
-                                  onPressed: () {},
-                                  alignment: .centerRight,
-                                  icon: Row(
-                                    mainAxisAlignment: .center,
-                                    children: [
-                                      Icon(Icons.fast_rewind_rounded, size: 30),
-                                      Column(
-                                        children: [
-                                          Text(
-                                            '-30',
-                                            style: TextStyle(height: 1),
-                                          ),
-                                          Text(
-                                            'sec',
-                                            style: TextStyle(height: 1),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Flexible(
-                                flex: 2,
-                                child: IconButton(
-                                  onPressed: () {},
-                                  icon: Icon(
-                                    Icons.play_arrow_rounded,
-                                    size: 50,
-                                  ),
-                                ),
-                              ),
-                              Flexible(
-                                flex: 2,
-                                child: IconButton(
-                                  onPressed: () {},
-                                  alignment: .center,
-                                  iconSize: 30,
-                                  icon: Row(
-                                    mainAxisAlignment: .center,
-                                    children: [
-                                      Column(
-                                        children: [
-                                          Text(
-                                            '+30',
-                                            style: TextStyle(height: 1),
-                                          ),
-                                          Text(
-                                            'sec',
-                                            style: TextStyle(height: 1),
-                                          ),
-                                        ],
-                                      ),
-                                      Icon(Icons.fast_forward_rounded),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Spacer(flex: 7),
-                            ],
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: IconButton(
+                            onPressed: () {},
+                            alignment: .centerRight,
+                            icon: Row(
+                              mainAxisAlignment: .center,
+                              children: [
+                                Icon(Icons.fast_rewind_rounded, size: 30),
+                                Column(
+                                  children: [
+                                    Text('-30', style: TextStyle(height: 1)),
+                                    Text('sec', style: TextStyle(height: 1)),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Spacer(flex: 4),
+                        Expanded(flex: 3, child: audioTimeInputField('start')),
+                        Expanded(
+                          flex: 3,
+                          child: IconButton(
+                            onPressed: () {},
+                            icon: Icon(Icons.play_arrow_rounded, size: 50),
+                          ),
+                        ),
+                        Expanded(flex: 3, child: audioTimeInputField('end')),
+                        Spacer(flex: 4),
+                        Expanded(
+                          flex: 2,
+                          child: IconButton(
+                            onPressed: () {},
+                            alignment: .center,
+                            iconSize: 30,
+                            icon: Row(
+                              mainAxisAlignment: .center,
+                              children: [
+                                Column(
+                                  children: [
+                                    Text('+30', style: TextStyle(height: 1)),
+                                    Text('sec', style: TextStyle(height: 1)),
+                                  ],
+                                ),
+                                Icon(Icons.fast_forward_rounded),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 5),
                   ],
                 ),
               ),
@@ -146,6 +134,38 @@ class _AudioRangeState extends State<AudioRangeSlider> {
     );
   }
 }
+
+Widget audioTimeInputField(String fieldLabel) => Column(
+  mainAxisAlignment: .start,
+  crossAxisAlignment: .center,
+  children: [
+    Row(
+      mainAxisAlignment: .center,
+      mainAxisSize: .min,
+      children: [
+        Expanded(
+          flex: 1,
+          child: IconButton(onPressed: () {}, icon: Icon(Icons.chevron_left)),
+        ),
+        Expanded(
+          flex: 1,
+          child: TextField(
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d\d')),
+            ],
+            decoration: InputDecoration(labelText: fieldLabel),
+            textAlign: .center,
+          ),
+        ),
+        Expanded(
+          flex: 1,
+          child: IconButton(onPressed: () {}, icon: Icon(Icons.chevron_right)),
+        ),
+      ],
+    ),
+  ],
+);
 
 SliderThemeData sliderThemeData(BuildContext context) => SliderThemeData(
   rangeThumbShape: HandleRangeSliderThumbShape(),
