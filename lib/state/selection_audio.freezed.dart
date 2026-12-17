@@ -91,11 +91,11 @@ extension SelectionAudioStatePatterns on SelectionAudioState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _SelectionAudioState value)?  _,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _SelectionAudioState value)?  withValues,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _SelectionAudioState() when _ != null:
-return _(_that);case _:
+case _SelectionAudioState() when withValues != null:
+return withValues(_that);case _:
   return orElse();
 
 }
@@ -113,11 +113,11 @@ return _(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _SelectionAudioState value)  _,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _SelectionAudioState value)  withValues,}){
 final _that = this;
 switch (_that) {
 case _SelectionAudioState():
-return _(_that);}
+return withValues(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -131,11 +131,11 @@ return _(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _SelectionAudioState value)?  _,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _SelectionAudioState value)?  withValues,}){
 final _that = this;
 switch (_that) {
-case _SelectionAudioState() when _ != null:
-return _(_that);case _:
+case _SelectionAudioState() when withValues != null:
+return withValues(_that);case _:
   return null;
 
 }
@@ -152,10 +152,10 @@ return _(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( double start,  double end)?  _,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( double start,  double end)?  withValues,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _SelectionAudioState() when _ != null:
-return _(_that.start,_that.end);case _:
+case _SelectionAudioState() when withValues != null:
+return withValues(_that.start,_that.end);case _:
   return orElse();
 
 }
@@ -173,10 +173,10 @@ return _(_that.start,_that.end);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( double start,  double end)  _,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( double start,  double end)  withValues,}) {final _that = this;
 switch (_that) {
 case _SelectionAudioState():
-return _(_that.start,_that.end);}
+return withValues(_that.start,_that.end);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -190,10 +190,10 @@ return _(_that.start,_that.end);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( double start,  double end)?  _,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( double start,  double end)?  withValues,}) {final _that = this;
 switch (_that) {
-case _SelectionAudioState() when _ != null:
-return _(_that.start,_that.end);case _:
+case _SelectionAudioState() when withValues != null:
+return withValues(_that.start,_that.end);case _:
   return null;
 
 }
@@ -232,7 +232,7 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'SelectionAudioState._(start: $start, end: $end)';
+    return 'SelectionAudioState.withValues(start: $start, end: $end)';
 }
 
 

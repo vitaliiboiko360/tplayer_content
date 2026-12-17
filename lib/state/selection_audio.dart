@@ -11,21 +11,38 @@ final class SelectionAudioUpdate extends SelectionAudioEvent {
   double end;
 }
 
+final class SelectionAudioUpdateStart extends SelectionAudioEvent {
+  SelectionAudioUpdateStart(this.start);
+  double start;
+}
+
+final class SelectionAudioUpdateEnd extends SelectionAudioEvent {
+  SelectionAudioUpdateEnd(this.end);
+  double end;
+}
+
 class SelectionAudioBloc
     extends Bloc<SelectionAudioEvent, SelectionAudioState> {
   SelectionAudioBloc() : super(SelectionAudioState()) {
     on<SelectionAudioUpdate>((event, emit) {
-      emit(SelectionAudioState());
+      emit(state.copyWith(start: event.start, end: event.end));
     });
+    on<SelectionAudioUpdateStart>(
+      (event, emit) => emit(state.copyWith(start: event.start)),
+    );
+    on<SelectionAudioUpdateEnd>(
+      (event, emit) => emit(state.copyWith(end: event.end)),
+    );
   }
 }
 
 @freezed
 sealed class SelectionAudioState with _$SelectionAudioState {
-  const factory SelectionAudioState._({
+  const factory SelectionAudioState.withValues({
     required double start,
     required double end,
   }) = _SelectionAudioState;
 
-  factory SelectionAudioState() => SelectionAudioState._(start: 0, end: 0);
+  factory SelectionAudioState() =>
+      SelectionAudioState.withValues(start: 0, end: 0);
 }
