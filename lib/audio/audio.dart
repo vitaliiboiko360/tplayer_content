@@ -71,12 +71,14 @@ class AudioBlockState {
     this.isPlaying = false,
     this.isInitialized = false,
     this.fileName = '',
+    this.audioDuration = 420.7,
     this.isError = false,
     this.errorMessage = '',
   });
   bool isPlaying;
   bool isInitialized;
   String fileName;
+  double audioDuration;
   bool isError;
   String errorMessage;
 
@@ -85,6 +87,7 @@ class AudioBlockState {
       isPlaying: other.isPlaying,
       isInitialized: other.isInitialized,
       fileName: other.fileName,
+      audioDuration: other.audioDuration,
       isError: other.isError,
       errorMessage: other.errorMessage,
     );
