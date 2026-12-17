@@ -1,9 +1,15 @@
+import 'dart:math';
+
+import 'package:flutter/physics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tplayer_content/audio/audio.dart';
 import 'package:flutter/services.dart';
+import 'package:tplayer_content/state/selection_audio.dart';
+import 'package:flutter/foundation.dart';
 
 const double kAudioBlockHeightFull = 120;
+const double kEpsilon = 0.001;
 
 class AudioRangeSlider extends StatefulWidget {
   const AudioRangeSlider({super.key});
@@ -19,6 +25,12 @@ class _AudioRangeState extends State<AudioRangeSlider> {
   RangeValues _range = RangeValues(0, _max);
 
   String _textTitle(String fileName) => 'Audio file: $fileName';
+
+  VoidCallback? _getOnPressed(BuildContext context, VoidCallback callback) =>
+      (BlocProvider.of<AudioBloc>(context, listen: true).state.audioDuration >
+          Duration.secondsPerMinute.toDouble())
+      ? callback
+      : null;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +93,13 @@ class _AudioRangeState extends State<AudioRangeSlider> {
                                 translation: const Offset(-1.0, 0.0),
                                 child: Padding(
                                   padding: .directional(end: 2),
-                                  child: Text('000.00', textDirection: .rtl),
+                                  child: Text(
+                                    BlocProvider.of<SelectionAudioBloc>(
+                                      context,
+                                      listen: true,
+                                    ).state.start.toStringAsFixed(2),
+                                    textDirection: .rtl,
+                                  ),
                                 ),
                               ),
                             ),
@@ -107,14 +125,25 @@ class _AudioRangeState extends State<AudioRangeSlider> {
                               child: Column(
                                 crossAxisAlignment: .start,
                                 children: [
-                                  Text('999.99'),
+                                  Text(
+                                    BlocProvider.of<SelectionAudioBloc>(
+                                      context,
+                                      listen: true,
+                                    ).state.end.toStringAsFixed(2),
+                                  ),
                                   Align(
                                     alignment: .center,
                                     child: ConstrainedBox(
                                       constraints: .new(
                                         maxWidth: TextPainter.computeWidth(
-                                          text: const TextSpan(
-                                            text: '999.99',
+                                          text: TextSpan(
+                                            text:
+                                                BlocProvider.of<
+                                                      SelectionAudioBloc
+                                                    >(context, listen: true)
+                                                    .state
+                                                    .end
+                                                    .toStringAsFixed(2),
                                             style: TextStyle(fontSize: 16),
                                           ),
                                           textDirection: TextDirection.ltr,
@@ -158,7 +187,22 @@ class _AudioRangeState extends State<AudioRangeSlider> {
                       child: Padding(
                         padding: .directional(top: 20),
                         child: IconButton(
-                          onPressed: () {},
+                          onPressed: _getOnPressed(context, () {
+                            SelectionAudioState state =
+                                BlocProvider.of<SelectionAudioBloc>(context)
+                                    .state;
+                            double newStart = 0.0;
+                            if (nearEqual(state.start, newStart, kEpsilon)) {
+                              return;
+                            }
+                            while (newStart < state.start) {
+                              newStart += 30;
+                            }
+                            newStart = max(0, newStart - 30);
+                            double newEnd = newStart + 60;
+                            BlocProvider.of<SelectionAudioBloc>(context)
+                                .add(SelectionAudioUpdate(newStart, newEnd));
+                          }),
                           alignment: .centerRight,
                           icon: Row(
                             mainAxisAlignment: .center,
@@ -191,7 +235,21 @@ class _AudioRangeState extends State<AudioRangeSlider> {
                       child: Padding(
                         padding: .directional(top: 20),
                         child: IconButton(
-                          onPressed: () {},
+                          onPressed: _getOnPressed(context, () {
+                            final audioDuration = BlocProvider.of<AudioBloc>(
+                              context,
+                            ).state.audioDuration;
+                            SelectionAudioState state =
+                                BlocProvider.of<SelectionAudioBloc>(context)
+                                    .state;
+                            if (nearEqual(state.end, audioDuration, kEpsilon)) {
+                              return;
+                            }
+                            double newEnd = min(state.end + 30, audioDuration);
+                            double newStart = newEnd - 60;
+                            BlocProvider.of<SelectionAudioBloc>(context)
+                                .add(SelectionAudioUpdate(newStart, newEnd));
+                          }),
                           alignment: .center,
                           iconSize: 30,
                           icon: Row(
@@ -254,7 +312,7 @@ Widget audioTimeInputField(String fieldLabel) => Column(
 );
 
 SliderThemeData sliderThemeData(BuildContext context) => SliderThemeData(
-  rangeThumbShape: HandleRangeSliderThumbShape(),
+  rangeThumbShape: CustomRangeSliderThumbShape(),
   thumbSize: WidgetStateProperty.all(Size(6, 40)),
   thumbColor: ColorScheme.of(context).primary,
   showValueIndicator: .alwaysVisible,
