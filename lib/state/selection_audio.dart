@@ -44,5 +44,5 @@ sealed class SelectionAudioState with _$SelectionAudioState {
   }) = _SelectionAudioState;
 
   factory SelectionAudioState() =>
-      SelectionAudioState.withValues(start: 0, end: 0);
+      SelectionAudioState.withValues(start: 0, end: 60);
 }
