@@ -22,168 +22,201 @@ class _AudioRangeState extends State<AudioRangeSlider> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AudioBloc, AudioBlockState>(
-      builder: (BuildContext context, AudioBlockState audioState) {
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primaryContainer,
-          ),
-          child: Row(
-            mainAxisSize: .max,
-            mainAxisAlignment: .center,
-            children: [
-              SizedBox(
-                width: 1000,
-                child: Column(
-                  mainAxisSize: .max,
-                  mainAxisAlignment: .center,
-                  crossAxisAlignment: .center,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primaryContainer,
+      ),
+      child: Row(
+        mainAxisSize: .max,
+        mainAxisAlignment: .center,
+        children: [
+          SizedBox(
+            width: 1000,
+            child: Column(
+              mainAxisSize: .max,
+              mainAxisAlignment: .center,
+              crossAxisAlignment: .center,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          flex: 1,
-                          child: SliderTheme(
-                            data: sliderThemeData(context),
-                            child: RangeSlider(
-                              min: 0,
-                              max: 60,
-                              divisions: 6000,
-                              values: _range,
-                              labels: RangeLabels(
-                                _range.start.toStringAsFixed(2),
-                                _range.end.toStringAsFixed(2),
-                              ),
-                              onChanged: (RangeValues values) {
-                                setState(() {
-                                  _range = RangeValues(
-                                    double.parse(
-                                      values.start.toStringAsFixed(2),
-                                    ),
-                                    double.parse(values.end.toStringAsFixed(2)),
-                                  );
-                                });
-                              },
-                            ),
+                    Expanded(
+                      flex: 1,
+                      child: SliderTheme(
+                        data: sliderThemeData(context),
+                        child: RangeSlider(
+                          min: 0,
+                          max: 60,
+                          divisions: 6000,
+                          values: _range,
+                          labels: RangeLabels(
+                            _range.start.toStringAsFixed(2),
+                            _range.end.toStringAsFixed(2),
                           ),
+                          onChanged: (RangeValues values) {
+                            setState(() {
+                              _range = RangeValues(
+                                double.parse(values.start.toStringAsFixed(2)),
+                                double.parse(values.end.toStringAsFixed(2)),
+                              );
+                            });
+                          },
                         ),
-                      ],
+                      ),
                     ),
-                    Row(
-                      children: [
-                        Expanded(
-                          flex: 1,
-                          child: Padding(
-                            padding: .directional(start: 24),
-                            child: Stack(
-                              children: [
-                                Icon(Icons.start),
-                                Positioned(
-                                  top: 0,
-                                  left: 0,
-                                  child: FractionalTranslation(
-                                    translation: const Offset(-1.0, 0.0),
-                                    child: Padding(
-                                      padding: .directional(end: 2),
-                                      child: Text(
-                                        '000.00',
-                                        textDirection: .rtl,
+                  ],
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 1,
+                      child: Padding(
+                        padding: .directional(start: 24),
+                        child: Stack(
+                          children: [
+                            Icon(Icons.start),
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              child: FractionalTranslation(
+                                translation: const Offset(-1.0, 0.0),
+                                child: Padding(
+                                  padding: .directional(end: 2),
+                                  child: Text('000.00', textDirection: .rtl),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Spacer(flex: 8),
+                    Expanded(
+                      flex: 1,
+                      child: Stack(
+                        clipBehavior: .none,
+                        children: [
+                          FractionalTranslation(
+                            translation: Offset(2.2, 0.0),
+                            child: Icon(Icons.keyboard_tab),
+                          ),
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            child: Padding(
+                              padding: .directional(start: 80),
+                              child: Column(
+                                crossAxisAlignment: .start,
+                                children: [
+                                  Text('999.99'),
+                                  Align(
+                                    alignment: .center,
+                                    child: ConstrainedBox(
+                                      constraints: .new(
+                                        maxWidth: TextPainter.computeWidth(
+                                          text: const TextSpan(
+                                            text: '999.99',
+                                            style: TextStyle(fontSize: 16),
+                                          ),
+                                          textDirection: TextDirection.ltr,
+                                          textScaler: MediaQuery.textScalerOf(
+                                            context,
+                                          ), // counts user font scaling
+                                        ),
+                                      ),
+                                      child: Divider(
+                                        height: 3,
+                                        thickness: 1,
+                                        indent: 1,
+                                        endIndent: 1,
+                                        color: ColorScheme.of(context)
+                                            .secondary,
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                  BlocBuilder<AudioBloc, AudioBlockState>(
+                                    builder:
+                                        (
+                                          BuildContext context,
+                                          AudioBlockState audioBlocState,
+                                        ) => Text(
+                                          'total: ${audioBlocState.audioDuration.toStringAsFixed(2)}',
+                                        ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        Spacer(flex: 8),
-                        Expanded(
-                          flex: 1,
-                          child: Stack(
-                            clipBehavior: .none,
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: Padding(
+                        padding: .directional(top: 20),
+                        child: IconButton(
+                          onPressed: () {},
+                          alignment: .centerRight,
+                          icon: Row(
+                            mainAxisAlignment: .center,
                             children: [
-                              FractionalTranslation(
-                                translation: Offset(2.2, 0.0),
-                                child: Icon(Icons.keyboard_tab),
-                              ),
-                              Positioned(
-                                top: 0,
-                                left: 0,
-                                child: FractionalTranslation(
-                                  translation: Offset(1.7, 0.0),
-                                  child: Padding(
-                                    padding: .directional(start: 2),
-                                    child: Text('999.99'),
-                                  ),
-                                ),
+                              Icon(Icons.fast_rewind_rounded, size: 30),
+                              Column(
+                                children: [
+                                  Text('-30', style: TextStyle(height: 1)),
+                                  Text('sec', style: TextStyle(height: 1)),
+                                ],
                               ),
                             ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                    Row(
-                      children: [
-                        Expanded(
-                          flex: 2,
-                          child: IconButton(
-                            onPressed: () {},
-                            alignment: .centerRight,
-                            icon: Row(
-                              mainAxisAlignment: .center,
-                              children: [
-                                Icon(Icons.fast_rewind_rounded, size: 30),
-                                Column(
-                                  children: [
-                                    Text('-30', style: TextStyle(height: 1)),
-                                    Text('sec', style: TextStyle(height: 1)),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Spacer(flex: 4),
-                        Expanded(flex: 3, child: audioTimeInputField('start')),
-                        Expanded(
-                          flex: 3,
-                          child: IconButton(
-                            onPressed: () {},
-                            icon: Icon(Icons.play_arrow_rounded, size: 50),
-                          ),
-                        ),
-                        Expanded(flex: 3, child: audioTimeInputField('end')),
-                        Spacer(flex: 4),
-                        Expanded(
-                          flex: 2,
-                          child: IconButton(
-                            onPressed: () {},
-                            alignment: .center,
-                            iconSize: 30,
-                            icon: Row(
-                              mainAxisAlignment: .center,
-                              children: [
-                                Column(
-                                  children: [
-                                    Text('+30', style: TextStyle(height: 1)),
-                                    Text('sec', style: TextStyle(height: 1)),
-                                  ],
-                                ),
-                                Icon(Icons.fast_forward_rounded),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
+                    Spacer(flex: 4),
+                    Expanded(flex: 3, child: audioTimeInputField('start')),
+                    Expanded(
+                      flex: 3,
+                      child: IconButton(
+                        onPressed: () {},
+                        icon: Icon(Icons.play_arrow_rounded, size: 50),
+                      ),
                     ),
-                    SizedBox(height: 5),
+                    Expanded(flex: 3, child: audioTimeInputField('end')),
+                    Spacer(flex: 4),
+                    Expanded(
+                      flex: 2,
+                      child: Padding(
+                        padding: .directional(top: 20),
+                        child: IconButton(
+                          onPressed: () {},
+                          alignment: .center,
+                          iconSize: 30,
+                          icon: Row(
+                            mainAxisAlignment: .center,
+                            children: [
+                              Column(
+                                children: [
+                                  Text('+30', style: TextStyle(height: 1)),
+                                  Text('sec', style: TextStyle(height: 1)),
+                                ],
+                              ),
+                              Icon(Icons.fast_forward_rounded),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
-              ),
-            ],
+                SizedBox(height: 5),
+              ],
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
