@@ -72,6 +72,59 @@ class _AudioRangeState extends State<AudioRangeSlider> {
                     Row(
                       children: [
                         Expanded(
+                          flex: 1,
+                          child: Padding(
+                            padding: .directional(start: 24),
+                            child: Stack(
+                              children: [
+                                Icon(Icons.start),
+                                Positioned(
+                                  top: 0,
+                                  left: 0,
+                                  child: FractionalTranslation(
+                                    translation: const Offset(-1.0, 0.0),
+                                    child: Padding(
+                                      padding: .directional(end: 2),
+                                      child: Text(
+                                        '000.00',
+                                        textDirection: .rtl,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Spacer(flex: 8),
+                        Expanded(
+                          flex: 1,
+                          child: Stack(
+                            clipBehavior: .none,
+                            children: [
+                              FractionalTranslation(
+                                translation: Offset(2.2, 0.0),
+                                child: Icon(Icons.keyboard_tab),
+                              ),
+                              Positioned(
+                                top: 0,
+                                left: 0,
+                                child: FractionalTranslation(
+                                  translation: Offset(1.7, 0.0),
+                                  child: Padding(
+                                    padding: .directional(start: 2),
+                                    child: Text('999.99'),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
                           flex: 2,
                           child: IconButton(
                             onPressed: () {},
