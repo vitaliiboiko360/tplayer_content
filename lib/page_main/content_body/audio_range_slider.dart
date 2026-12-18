@@ -5,11 +5,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tplayer_content/audio/audio.dart';
 import 'package:flutter/services.dart';
+import 'package:tplayer_content/state/line_audio.dart';
 import 'package:tplayer_content/state/selection_audio.dart';
 import 'package:flutter/foundation.dart';
 
 const double kAudioBlockHeightFull = 120;
 const double kEpsilon = 0.001;
+
+double roundDouble(double value, [int places = 2]) {
+  num mod = pow(10.0, places);
+  return ((value * mod).round().toDouble() / mod);
+}
 
 class AudioRangeSlider extends StatefulWidget {
   const AudioRangeSlider({super.key});
@@ -102,57 +108,63 @@ class _AudioRangeState extends State<AudioRangeSlider> {
                             left: 0,
                             child: Padding(
                               padding: .directional(start: 80),
-                              child: Column(
-                                crossAxisAlignment: .start,
-                                children: [
-                                  Text(
-                                    BlocProvider.of<SelectionAudioBloc>(
-                                      context,
-                                      listen: true,
-                                    ).state.end.toStringAsFixed(2),
-                                  ),
-                                  Align(
-                                    alignment: .center,
-                                    child: ConstrainedBox(
-                                      constraints: .new(
-                                        maxWidth: TextPainter.computeWidth(
-                                          text: TextSpan(
-                                            text:
-                                                BlocProvider.of<
-                                                      SelectionAudioBloc
-                                                    >(context, listen: true)
-                                                    .state
-                                                    .end
-                                                    .toStringAsFixed(2),
-                                            style: TextStyle(fontSize: 16),
+                              child:
+                                  BlocSelector<
+                                    SelectionAudioBloc,
+                                    SelectionAudioState,
+                                    double
+                                  >(
+                                    selector: (state) => state.end,
+                                    builder: (context, end) => Column(
+                                      crossAxisAlignment: .start,
+                                      children: [
+                                        Text(end.toStringAsFixed(2)),
+                                        Align(
+                                          alignment: .center,
+                                          child: ConstrainedBox(
+                                            constraints: .new(
+                                              maxWidth:
+                                                  TextPainter.computeWidth(
+                                                    text: TextSpan(
+                                                      text: end.toStringAsFixed(
+                                                        2,
+                                                      ),
+                                                      style: TextStyle(
+                                                        fontSize: 16,
+                                                      ),
+                                                    ),
+                                                    textDirection:
+                                                        TextDirection.ltr,
+                                                    textScaler:
+                                                        MediaQuery.textScalerOf(
+                                                          context,
+                                                        ), // counts user font scaling
+                                                  ),
+                                            ),
+                                            child: Divider(
+                                              height: 3,
+                                              thickness: 1,
+                                              indent: 1,
+                                              endIndent: 1,
+                                              color: ColorScheme.of(context)
+                                                  .secondary,
+                                            ),
                                           ),
-                                          textDirection: TextDirection.ltr,
-                                          textScaler: MediaQuery.textScalerOf(
-                                            context,
-                                          ), // counts user font scaling
                                         ),
-                                      ),
-                                      child: Divider(
-                                        height: 3,
-                                        thickness: 1,
-                                        indent: 1,
-                                        endIndent: 1,
-                                        color: ColorScheme.of(context)
-                                            .secondary,
-                                      ),
+                                        BlocSelector<
+                                          AudioBloc,
+                                          AudioBlockState,
+                                          double
+                                        >(
+                                          selector: (state) =>
+                                              state.audioDuration,
+                                          builder: (context, audioDuration) => Text(
+                                            'total: ${audioDuration.toStringAsFixed(2)}',
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                  BlocBuilder<AudioBloc, AudioBlockState>(
-                                    builder:
-                                        (
-                                          BuildContext context,
-                                          AudioBlockState audioBlocState,
-                                        ) => Text(
-                                          'total: ${audioBlocState.audioDuration.toStringAsFixed(2)}',
-                                        ),
-                                  ),
-                                ],
-                              ),
                             ),
                           ),
                         ],
@@ -200,7 +212,7 @@ class _AudioRangeState extends State<AudioRangeSlider> {
                       ),
                     ),
                     Spacer(flex: 4),
-                    Expanded(flex: 3, child: audioTimeInputField('start')),
+                    Expanded(flex: 3, child: AudioTimeInputField('start')),
                     Expanded(
                       flex: 3,
                       child: IconButton(
@@ -208,7 +220,7 @@ class _AudioRangeState extends State<AudioRangeSlider> {
                         icon: Icon(Icons.play_arrow_rounded, size: 50),
                       ),
                     ),
-                    Expanded(flex: 3, child: audioTimeInputField('end')),
+                    Expanded(flex: 3, child: AudioTimeInputField('end')),
                     Spacer(flex: 4),
                     Expanded(
                       flex: 2,
@@ -259,37 +271,150 @@ class _AudioRangeState extends State<AudioRangeSlider> {
   }
 }
 
-Widget audioTimeInputField(String fieldLabel) => Column(
-  mainAxisAlignment: .start,
-  crossAxisAlignment: .center,
-  children: [
-    Row(
-      mainAxisAlignment: .center,
-      mainAxisSize: .min,
-      children: [
-        Expanded(
-          flex: 1,
-          child: IconButton(onPressed: () {}, icon: Icon(Icons.chevron_left)),
-        ),
-        Expanded(
-          flex: 1,
-          child: TextField(
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d\d')),
+class AudioTimeInputField extends StatefulWidget {
+  const AudioTimeInputField(this.fieldLabel, {super.key});
+  final String fieldLabel;
+  @override
+  State<StatefulWidget> createState() => _AudioTimeInputFieldState();
+}
+
+class _AudioTimeInputFieldState extends State<AudioTimeInputField> {
+  final TextEditingController _controller = TextEditingController();
+
+  void setValue(double inputNumber) {
+    _controller.text = inputNumber.toStringAsFixed(2);
+  }
+
+  String _formatValue(double inputValue) => inputValue.toStringAsFixed(2);
+
+  void _updateValue(double newValue) {
+    switch (widget.fieldLabel) {
+      case 'start':
+        BlocProvider.of<LineAudioBloc>(context)
+            .add(LineAudioUpdateStart(newValue));
+        return;
+      case 'end':
+        BlocProvider.of<LineAudioBloc>(context)
+            .add(LineAudioUpdateEnd(newValue));
+        return;
+    }
+  }
+
+  double _getValue() {
+    switch (widget.fieldLabel) {
+      case 'start':
+        return BlocProvider.of<LineAudioBloc>(context).state.audioStart;
+      case 'end':
+        return BlocProvider.of<LineAudioBloc>(context).state.audioEnd;
+      case String():
+        return 0;
+    }
+  }
+
+  double _getLimit(String label) {
+    switch (label) {
+      case 'start':
+        return BlocProvider.of<SelectionAudioBloc>(context).state.start;
+      case 'end':
+        return BlocProvider.of<SelectionAudioBloc>(context).state.end;
+      case String():
+        return 0;
+    }
+  }
+
+  double _normaliseValue(double inputValue) {
+    switch (widget.fieldLabel) {
+      case 'start':
+        return min(
+          inputValue,
+          BlocProvider.of<LineAudioBloc>(context).state.audioEnd - 0.01,
+        );
+      case 'end':
+        return max(
+          inputValue,
+          BlocProvider.of<LineAudioBloc>(context).state.audioStart + 0.01,
+        );
+      case String():
+        return 0;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<LineAudioBloc, LineAudioState, double>(
+      selector: (state) => switch (widget.fieldLabel) {
+        'start' => state.audioStart,
+        'end' => state.audioEnd,
+        String() => 0,
+      },
+      builder: (context, selectedValue) => Column(
+        mainAxisAlignment: .start,
+        crossAxisAlignment: .center,
+        children: [
+          Row(
+            mainAxisAlignment: .center,
+            mainAxisSize: .min,
+            children: [
+              Expanded(
+                flex: 1,
+                child: IconButton(
+                  onPressed: () {
+                    double currentValue = _getValue();
+                    currentValue = max(currentValue - 0.05, _getLimit('start'));
+                    currentValue = _normaliseValue(currentValue);
+                    _updateValue(currentValue);
+                  },
+                  icon: Icon(Icons.chevron_left),
+                ),
+              ),
+              Expanded(
+                flex: 1,
+                child: TextField(
+                  controller: _controller..text = _formatValue(selectedValue),
+                  onChanged: (value) {
+                    double currentValue = double.parse(value);
+                    currentValue = max(currentValue, _getLimit('start'));
+                    currentValue = min(currentValue, _getLimit('end'));
+                    currentValue = _normaliseValue(currentValue);
+                    _updateValue(currentValue);
+                  },
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(
+                      RegExp(r'^\d{0,3}\.?\d{0,2}'),
+                    ),
+                  ],
+                  decoration: InputDecoration(labelText: widget.fieldLabel),
+                  textAlign: .center,
+                ),
+              ),
+              Expanded(
+                flex: 1,
+                child: IconButton(
+                  onPressed: () {
+                    double currentValue = _getValue();
+                    currentValue = min(currentValue + 0.05, _getLimit('end'));
+                    currentValue = _normaliseValue(currentValue);
+                    _updateValue(currentValue);
+                  },
+                  icon: Icon(Icons.chevron_right),
+                ),
+              ),
             ],
-            decoration: InputDecoration(labelText: fieldLabel),
-            textAlign: .center,
           ),
-        ),
-        Expanded(
-          flex: 1,
-          child: IconButton(onPressed: () {}, icon: Icon(Icons.chevron_right)),
-        ),
-      ],
-    ),
-  ],
-);
+        ],
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+}
 
 SliderThemeData sliderThemeData(BuildContext context) => SliderThemeData(
   rangeThumbShape: CustomRangeSliderThumbShape(),
@@ -356,31 +481,46 @@ class SelectionRangeSlider extends StatefulWidget {
 
 class _SelectionRangeSliderState extends State<SelectionRangeSlider> {
   RangeValues _range = RangeValues(0, _max);
-  RangeLabels _getUpdatedLabels(double startOffset) => RangeLabels(
-    (_range.start + startOffset).toStringAsFixed(2),
-    (_range.end + startOffset).toStringAsFixed(2),
-  );
+
+  RangeLabels _getUpdatedLabels(double startOffset) {
+    double newStart = roundDouble(_range.start + startOffset);
+    double newEnd = roundDouble(_range.end + startOffset);
+    BlocProvider.of<LineAudioBloc>(context)
+        .add(LineAudioUpdate(newStart, newEnd));
+    return RangeLabels(newStart.toStringAsFixed(2), newEnd.toStringAsFixed(2));
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocSelector<SelectionAudioBloc, SelectionAudioState, double>(
-      selector: (SelectionAudioState selectionAudioState) {
-        return selectionAudioState.start;
+    return BlocListener<LineAudioBloc, LineAudioState>(
+      // listenWhen: (prevState, currentState) =>
+      //     !nearEqual(prevState.audioStart, currentState.audioStart, kEpsilon) &&
+      //     !nearEqual(prevState.audioEnd, currentState.audioEnd, kEpsilon),
+      listener: (context, state) {
+        setState(() {
+          _range = RangeValues(state.audioStart, state.audioEnd);
+        });
       },
-      builder: (BuildContext context, double newStart) {
-        return RangeSlider(
-          key: ValueKey(newStart),
-          min: 0,
-          max: 60,
-          divisions: 6000,
-          values: _range,
-          labels: _getUpdatedLabels(newStart),
-          onChanged: (RangeValues values) {
-            setState(() {
-              _range = values;
-            });
-          },
-        );
-      },
+      child: BlocSelector<SelectionAudioBloc, SelectionAudioState, double>(
+        selector: (SelectionAudioState selectionAudioState) {
+          return selectionAudioState.start;
+        },
+        builder: (BuildContext context, double newStart) {
+          return RangeSlider(
+            key: ValueKey((newStart)),
+            min: 0,
+            max: 60,
+            divisions: 6000,
+            values: _range,
+            labels: _getUpdatedLabels(newStart),
+            onChanged: (RangeValues values) {
+              setState(() {
+                _range = values;
+              });
+            },
+          );
+        },
+      ),
     );
   }
 }
