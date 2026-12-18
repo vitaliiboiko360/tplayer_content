@@ -22,10 +22,7 @@ const double _max = 60;
 
 class _AudioRangeState extends State<AudioRangeSlider> {
   double _window = 0;
-  RangeValues _range = RangeValues(0, _max);
-
   String _textTitle(String fileName) => 'Audio file: $fileName';
-
   VoidCallback? _getOnPressed(BuildContext context, VoidCallback callback) =>
       (BlocProvider.of<AudioBloc>(context, listen: true).state.audioDuration >
           Duration.secondsPerMinute.toDouble())
@@ -55,24 +52,7 @@ class _AudioRangeState extends State<AudioRangeSlider> {
                       flex: 1,
                       child: SliderTheme(
                         data: sliderThemeData(context),
-                        child: RangeSlider(
-                          min: 0,
-                          max: 60,
-                          divisions: 6000,
-                          values: _range,
-                          labels: RangeLabels(
-                            _range.start.toStringAsFixed(2),
-                            _range.end.toStringAsFixed(2),
-                          ),
-                          onChanged: (RangeValues values) {
-                            setState(() {
-                              _range = RangeValues(
-                                double.parse(values.start.toStringAsFixed(2)),
-                                double.parse(values.end.toStringAsFixed(2)),
-                              );
-                            });
-                          },
-                        ),
+                        child: SelectionRangeSlider(),
                       ),
                     ),
                   ],
@@ -366,5 +346,41 @@ class CustomRangeSliderThumbShape extends RangeSliderThumbShape {
     );
 
     canvas.drawRRect(rrect, Paint()..color = color);
+  }
+}
+
+class SelectionRangeSlider extends StatefulWidget {
+  @override
+  State<StatefulWidget> createState() => _SelectionRangeSliderState();
+}
+
+class _SelectionRangeSliderState extends State<SelectionRangeSlider> {
+  RangeValues _range = RangeValues(0, _max);
+  RangeLabels _getUpdatedLabels(double startOffset) => RangeLabels(
+    (_range.start + startOffset).toStringAsFixed(2),
+    (_range.end + startOffset).toStringAsFixed(2),
+  );
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<SelectionAudioBloc, SelectionAudioState, double>(
+      selector: (SelectionAudioState selectionAudioState) {
+        return selectionAudioState.start;
+      },
+      builder: (BuildContext context, double newStart) {
+        return RangeSlider(
+          key: ValueKey(newStart),
+          min: 0,
+          max: 60,
+          divisions: 6000,
+          values: _range,
+          labels: _getUpdatedLabels(newStart),
+          onChanged: (RangeValues values) {
+            setState(() {
+              _range = values;
+            });
+          },
+        );
+      },
+    );
   }
 }
