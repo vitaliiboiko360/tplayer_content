@@ -1,13 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tplayer_content/data/model/text_line.dart';
 
-class TextLine extends StatelessWidget {
-  TextLineDataModel textLineDataModel;
-  TextLine(this.textLineDataModel);
+class TextLine extends StatefulWidget {
+  const TextLine(this.textLineDataModel, {super.key});
+  final TextLineDataModel textLineDataModel;
+  @override
+  State<StatefulWidget> createState() => _StateTextLine();
+}
+
+class _StateTextLine extends State<TextLine> {
+  late bool _isActive;
+
+  @override
+  void initState() {
+    _isActive = false;
+    super.initState();
+  }
+
+  Color _actCol(Color fst, Color snd) => _isActive ? fst : snd;
 
   Widget _flexible(int flexValue, Widget child) =>
       Flexible(flex: flexValue, fit: FlexFit.tight, child: child);
-
   Widget _verticalDivider(BuildContext context) => Padding(
     padding: .all(3),
     child: Column(
@@ -31,46 +44,91 @@ class TextLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: ColorScheme.of(context).secondaryContainer..withAlpha(200),
+        color: _actCol(
+          ColorScheme.of(context).tertiaryContainer,
+          ColorScheme.of(context).secondaryContainer..withAlpha(200),
+        ),
         borderRadius: .all(.circular(10)),
         border: .fromLTRB(
           bottom: .new(color: ColorScheme.of(context).surfaceContainerHigh),
         ),
       ),
-      child: Row(
-        spacing: 0,
-        mainAxisAlignment: .start,
-        mainAxisSize: .max,
-        children: [
-          _flexible(1, AudioField(textLineDataModel.audioStart)),
-          _flexible(
-            12,
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 10),
-              margin: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-              decoration: BoxDecoration(
-                border: .symmetric(
-                  vertical: .new(
-                    color: Theme.of(context).colorScheme.secondaryFixedDim,
+      child: GestureDetector(
+        child: TapRegion(
+          onTapInside: (event) {
+            setState(() {
+              if (!_isActive) {
+                _isActive = true;
+              }
+            });
+          },
+          onTapOutside: (event) {
+            setState(() {
+              if (_isActive) {
+                _isActive = false;
+              }
+            });
+          },
+          child: Row(
+            spacing: 0,
+            mainAxisAlignment: .start,
+            mainAxisSize: .max,
+            children: [
+              _flexible(
+                1,
+                AudioField(
+                  widget.textLineDataModel.audioStart,
+                  _actCol(
+                    ColorScheme.of(context).onTertiaryContainer,
+                    ColorScheme.of(context).onSecondaryContainer,
                   ),
                 ),
               ),
-              child: Row(
-                mainAxisSize: .max,
-                children: [_flexible(1, TextField(textLineDataModel.text))],
+              _flexible(
+                12,
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10),
+                  margin: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                  decoration: BoxDecoration(
+                    border: .symmetric(
+                      vertical: .new(
+                        color: _actCol(
+                          ColorScheme.of(context).tertiaryFixedDim,
+                          ColorScheme.of(context).secondaryFixedDim,
+                        ),
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: .max,
+                    children: [
+                      _flexible(1, TextField(widget.textLineDataModel.text)),
+                    ],
+                  ),
+                ),
               ),
-            ),
+              _flexible(
+                1,
+                AudioField(
+                  widget.textLineDataModel.audioEnd,
+                  _actCol(
+                    ColorScheme.of(context).onTertiaryContainer,
+                    ColorScheme.of(context).onSecondaryContainer,
+                  ),
+                ),
+              ),
+            ],
           ),
-          _flexible(1, AudioField(textLineDataModel.audioEnd)),
-        ],
+        ),
       ),
     );
   }
 }
 
 class AudioField extends StatelessWidget {
-  AudioField(this.number, {super.key});
-  double number;
+  const AudioField(this.number, this.color, {super.key});
+  final double number;
+  final Color color;
   @override
   Widget build(BuildContext context) {
     return Align(
@@ -81,7 +139,7 @@ class AudioField extends StatelessWidget {
             number.toStringAsFixed(2),
             style: TextStyle(
               fontSize: (constraints.maxWidth * 0.25).clamp(12, 32),
-              color: Theme.of(context).colorScheme.onSecondaryContainer,
+              color: color,
             ),
           );
         },
@@ -96,11 +154,13 @@ class TextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      string,
-      style: TextStyle(
-        color: Theme.of(context).colorScheme.onSecondaryContainer,
-        fontSize: 22,
+    return SelectionArea(
+      child: Text(
+        string,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onSecondaryContainer,
+          fontSize: 22,
+        ),
       ),
     );
   }
