@@ -31,8 +31,11 @@ class TextLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.secondaryContainer,
+        color: ColorScheme.of(context).secondaryContainer..withAlpha(200),
         borderRadius: .all(.circular(10)),
+        border: .fromLTRB(
+          bottom: .new(color: ColorScheme.of(context).surfaceContainerHigh),
+        ),
       ),
       child: Row(
         spacing: 0,
