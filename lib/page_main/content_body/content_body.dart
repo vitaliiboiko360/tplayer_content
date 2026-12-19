@@ -17,9 +17,10 @@ class ContentBody extends StatelessWidget {
       ],
       child: Column(
         mainAxisSize: .min,
+        verticalDirection: .up,
         children: [
-          AudioBlock(),
           Expanded(child: LinesBlock()),
+          AudioBlock(),
         ],
       ),
     );
