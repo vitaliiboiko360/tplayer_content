@@ -102,83 +102,98 @@ class _LinesBlockState extends State<LinesBlock> {
       );
     }
     int childCount = textLines.length;
-    return Center(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 1000),
-        child: ListView.custom(
-          controller: _controller,
-          childrenDelegate: CustomSliverChildBuilderDelegate(
-            (BuildContext context, int index) {
-              BlocProvider.of<ScrollChildBloc>(
-                context,
-                listen: false,
-              ).add(ScrollChildAdd(index));
-              // last item is filler of remaining space
-              if (index == (childCount)) {
-                return ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: 0,
-                    maxHeight: MediaQuery.sizeOf(context).height - 60,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: ColorScheme.of(context).surfaceContainerHigh,
+      ),
+      child: Row(
+        crossAxisAlignment: .center,
+        children: [
+          Expanded(
+            child: Align(
+              alignment: .topCenter,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 1000),
+                child: ListView.custom(
+                  controller: _controller,
+                  childrenDelegate: CustomSliverChildBuilderDelegate(
+                    (BuildContext context, int index) {
+                      // BlocProvider.of<ScrollChildBloc>(
+                      //   context,
+                      //   listen: false,
+                      // ).add(ScrollChildAdd(index));
+                      // last item is filler of remaining space
+                      if (index == (childCount)) {
+                        return ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: 0,
+                            maxHeight: MediaQuery.sizeOf(context).height / 2.5,
+                          ),
+                          child: Container(
+                            color: ColorScheme.of(context).surfaceContainerHigh,
+                          ),
+                        );
+                      }
+                      if (index > (childCount + 1)) {
+                        return null;
+                      }
+                      return VisibilityDetector(
+                        key: key(index),
+                        child: TextLine(textLines[index]),
+                        onVisibilityChanged: (VisibilityInfo info) {
+                          // TD: this callback is necessary, for the RenderVisibilityDetector.paint to set _layer
+                          // that layer is used in _determineVisility to return VisibilityInfo
+                        },
+                      );
+                    },
+                    childCount: childCount + 1,
+                    onFinishLayout: (int firstIndex, int secondIndex) {
+                      // print('$firstIndex  - $secondIndex');
+                      WidgetsBinding.instance.addPostFrameCallback((timestamp) {
+                        IndexInfo? first;
+                        IndexInfo? last;
+                        for (
+                          int i = firstIndex;
+                          i < min(childCount, secondIndex);
+                          i++
+                        ) {
+                          VisibilityInfo? info =
+                              (_keys[i].currentContext?.findRenderObject()
+                                      as RenderVisibilityDetector)
+                                  .getInfo();
+                          if (info.visibleFraction < 1 &&
+                              info.visibleFraction > 0) {
+                            if (first == null) {
+                              first = (i: i, info: info);
+                            } else if (last == null) {
+                              last = (i: i, info: info);
+                              break;
+                            }
+                          } else if (info.visibleFraction == 1) {
+                            if (first == null) {
+                              first = (i: i, info: info);
+                            }
+                          }
+                        }
+                        if (first != null &&
+                            last != null &&
+                            first.i < last.i &&
+                            first.info.visibleFraction < 1) {
+                          _animateScrollTo(
+                            _controller.position.pixels +
+                                (_topOffsetY - first.info.bottomRight.dy).abs(),
+                          );
+                          return;
+                        } else if (first != null &&
+                            first.info.visibleFraction < 1) {}
+                      });
+                    },
                   ),
-                  child: Container(
-                    color: const Color.fromARGB(255, 230, 235, 240),
-                  ),
-                );
-              }
-              if (index > (childCount + 1)) {
-                return null;
-              }
-              return VisibilityDetector(
-                key: key(index),
-                child: TextLine(textLines[index]),
-                onVisibilityChanged: (VisibilityInfo info) {
-                  // TD: this callback is necessary, for the RenderVisibilityDetector.paint to set _layer
-                  // that layer is used in _determineVisility to return VisibilityInfo
-                },
-              );
-            },
-            childCount: childCount + 1,
-            onFinishLayout: (int firstIndex, int secondIndex) {
-              // print('$firstIndex  - $secondIndex');
-              WidgetsBinding.instance.addPostFrameCallback((timestamp) {
-                IndexInfo? first;
-                IndexInfo? last;
-                for (
-                  int i = firstIndex;
-                  i < min(childCount, secondIndex);
-                  i++
-                ) {
-                  VisibilityInfo? info =
-                      (_keys[i].currentContext?.findRenderObject()
-                              as RenderVisibilityDetector)
-                          .getInfo();
-                  if (info.visibleFraction < 1 && info.visibleFraction > 0) {
-                    if (first == null) {
-                      first = (i: i, info: info);
-                    } else if (last == null) {
-                      last = (i: i, info: info);
-                      break;
-                    }
-                  } else if (info.visibleFraction == 1) {
-                    if (first == null) {
-                      first = (i: i, info: info);
-                    }
-                  }
-                }
-                if (first != null &&
-                    last != null &&
-                    first.i < last.i &&
-                    first.info.visibleFraction < 1) {
-                  _animateScrollTo(
-                    _controller.position.pixels +
-                        (_topOffsetY - first.info.bottomRight.dy).abs(),
-                  );
-                  return;
-                } else if (first != null && first.info.visibleFraction < 1) {}
-              });
-            },
+                ),
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
