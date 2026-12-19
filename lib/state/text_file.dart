@@ -8,11 +8,29 @@ final class TextFileUpdate extends TextFileEvent {
   List<TextLineDataModel> data = [];
 }
 
+final class TextFileAddElementAt extends TextFileEvent {
+  TextFileAddElementAt(this.index);
+  int index;
+}
+
 class TextFileBloc extends Bloc<TextFileEvent, List<TextLineDataModel>> {
   TextFileBloc() : super(<TextLineDataModel>[]) {
     on<TextFileUpdate>((event, emit) {
       emit(event.data);
     });
+    on<TextFileAddElementAt>((event, emit) {
+      state.insert(event.index, TextLineDataModel(text: ''));
+      if (_callbackOnInsertAt != null) {
+        _callbackOnInsertAt!.call(event.index);
+      }
+      emit(List.from(state));
+    });
+  }
+
+  Function(int)? _callbackOnInsertAt;
+
+  void setCallbackOnInsertAt(Function(int) callback) {
+    _callbackOnInsertAt = callback;
   }
 }
 
