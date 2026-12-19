@@ -87,6 +87,9 @@ class _LinesBlockState extends State<LinesBlock> {
       final topOffseY = renderBox.localToGlobal(.zero).dy;
       _topOffsetY = topOffseY;
     });
+    BlocProvider.of<TextFileBloc>(context).setCallbackOnInsertAt((int index) {
+      _keys.insert(index, GlobalKey());
+    });
     super.initState();
   }
 
@@ -108,7 +111,6 @@ class _LinesBlockState extends State<LinesBlock> {
       context,
       listen: true,
     ).state;
-
     if (textLines.isEmpty) {
       return DecoratedBox(
         decoration: BoxDecoration(
@@ -146,6 +148,7 @@ class _LinesBlockState extends State<LinesBlock> {
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: 1000),
                 child: ListView.custom(
+                  clipBehavior: .none,
                   controller: _controller,
                   childrenDelegate: CustomSliverChildBuilderDelegate(
                     (BuildContext context, int index) {
@@ -170,7 +173,7 @@ class _LinesBlockState extends State<LinesBlock> {
                       }
                       return VisibilityDetector(
                         key: key(index),
-                        child: TextLine(textLines[index]),
+                        child: TextLine(textLines[index], index),
                         onVisibilityChanged: (VisibilityInfo info) {
                           // TD: this callback is necessary, for the RenderVisibilityDetector.paint to set _layer
                           // that layer is used in _determineVisility to return VisibilityInfo
@@ -180,6 +183,7 @@ class _LinesBlockState extends State<LinesBlock> {
                     childCount: childCount + 1,
                     onFinishLayout: (int firstIndex, int secondIndex) {
                       // print('$firstIndex  - $secondIndex');
+                      return;
                       WidgetsBinding.instance.addPostFrameCallback((timestamp) {
                         IndexInfo? first;
                         IndexInfo? last;
