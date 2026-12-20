@@ -15,12 +15,56 @@ class ContentBody extends StatelessWidget {
         BlocProvider(create: (context) => SelectionAudioBloc()),
         BlocProvider(create: (context) => LineAudioBloc()),
       ],
-      child: Column(
-        mainAxisSize: .min,
-        verticalDirection: .up,
+      child: Stack(
+        clipBehavior: .none,
         children: [
-          Expanded(child: LinesBlock()),
-          AudioBlock(),
+          Positioned(
+            top: 0,
+            left: 0,
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: ColorScheme.of(context).primaryContainer,
+                      ),
+                      child: SizedBox(
+                        width: MediaQuery.sizeOf(context).width,
+                        height: 158,
+                      ),
+                    ),
+                  ],
+                ),
+                // Row(
+                //   children: [
+                //     DecoratedBox(
+                //       decoration: BoxDecoration(
+                //         color: ColorScheme.of(context).surfaceContainerHigh,
+                //       ),
+                //     ),
+                //   ],
+                // ),
+              ],
+            ),
+          ),
+          Center(
+            child: SingleChildScrollView(
+              clipBehavior: .none,
+              scrollDirection: .horizontal,
+              child: SizedBox(
+                width: 1100,
+                child: Column(
+                  mainAxisSize: .min,
+                  verticalDirection: .up,
+                  children: [
+                    Expanded(child: LinesBlock()),
+                    AudioBlock(),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
