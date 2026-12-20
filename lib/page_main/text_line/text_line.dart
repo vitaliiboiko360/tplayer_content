@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tplayer_content/data/model/text_line.dart';
 import 'package:tplayer_content/state/text_file.dart';
+import 'package:defer_pointer/defer_pointer.dart';
 
 var tapRegionGroupId = (int index) => 'text-line-group-id-$index';
 
@@ -15,11 +16,24 @@ class TextLine extends StatefulWidget {
 
 class _StateTextLine extends State<TextLine> {
   late bool _isActive;
+  late DeferredPointerHandlerLink _link;
+  static const _numberOfButtons = 3;
+  final List<GlobalKey> _keys = List<GlobalKey>.generate(
+    _numberOfButtons,
+    (i) => GlobalKey(),
+  );
 
   @override
   void initState() {
     _isActive = false;
+    _link = DeferredPointerHandlerLink();
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _link.dispose();
+    super.dispose();
   }
 
   Color _actCol(Color fst, Color snd) => _isActive ? fst : snd;
@@ -54,157 +68,187 @@ class _StateTextLine extends State<TextLine> {
 
   @override
   Widget build(BuildContext context) {
-    return _ifActiveAddTopBotPadding(
-      Stack(
-        clipBehavior: .none,
-        children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: _actCol(
-                ColorScheme.of(context).tertiaryContainer,
-                ColorScheme.of(context).secondaryContainer..withAlpha(200),
-              ),
-              borderRadius: .all(.circular(10)),
-              border: .fromLTRB(
-                bottom: .new(
-                  color: ColorScheme.of(context).surfaceContainerHigh,
-                ),
-              ),
-            ),
-            child: GestureDetector(
-              child: TapRegion(
-                groupId: tapRegionGroupId(widget.index),
-                onTapInside: (event) {
-                  setState(() {
-                    if (!_isActive) {
-                      _isActive = true;
-                    }
-                  });
-                },
-                onTapOutside: (event) {
-                  setState(() {
-                    if (_isActive) {
-                      _isActive = false;
-                    }
-                  });
-                },
-                child: Row(
-                  spacing: 0,
-                  mainAxisAlignment: .start,
-                  mainAxisSize: .max,
-                  children: [
-                    _flexible(
-                      1,
-                      AudioField(
-                        widget.textLineDataModel.audioStart,
-                        _actCol(
-                          ColorScheme.of(context).onTertiaryContainer,
-                          ColorScheme.of(context).onSecondaryContainer,
+    return Container(
+      margin: .symmetric(
+        vertical: _isActive ? 20 : 0,
+        horizontal: _isActive ? 20 : 0,
+      ),
+      child: DeferredPointerHandler(
+        link: _link,
+        child: Center(
+          child: Stack(
+            clipBehavior: .none,
+            children: [
+              GestureDetector(
+                child: TapRegion(
+                  groupId: tapRegionGroupId(widget.index),
+                  onTapInside: (event) {
+                    setState(() {
+                      if (!_isActive) {
+                        _isActive = true;
+                      }
+                    });
+                  },
+                  onTapOutside: (event) {
+                    setState(() {
+                      if (_isActive) {
+                        _isActive = false;
+                      }
+                    });
+                  },
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: _actCol(
+                        ColorScheme.of(context).tertiaryContainer,
+                        ColorScheme.of(context).secondaryContainer
+                          ..withAlpha(200),
+                      ),
+                      borderRadius: .all(.circular(10)),
+                      border: .fromLTRB(
+                        bottom: .new(
+                          color: ColorScheme.of(context).surfaceContainerHigh,
                         ),
                       ),
                     ),
-                    _flexible(
-                      12,
-                      Container(
-                        padding: EdgeInsets.symmetric(horizontal: 10),
-                        margin: EdgeInsets.symmetric(
-                          horizontal: 5,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          border: .symmetric(
-                            vertical: .new(
-                              color: _actCol(
-                                ColorScheme.of(context).tertiaryFixedDim,
-                                ColorScheme.of(context).secondaryFixedDim,
+                    child: SizedBox(
+                      width: 1000,
+                      child: Row(
+                        spacing: 0,
+                        mainAxisAlignment: .start,
+                        mainAxisSize: .max,
+                        children: [
+                          _flexible(
+                            1,
+                            AudioField(
+                              widget.textLineDataModel.audioStart,
+                              _actCol(
+                                ColorScheme.of(context).onTertiaryContainer,
+                                ColorScheme.of(context).onSecondaryContainer,
                               ),
                             ),
                           ),
-                        ),
-                        child: Row(
-                          mainAxisSize: .max,
-                          children: [
-                            _flexible(
-                              1,
-                              TextField(widget.textLineDataModel.text),
+                          _flexible(
+                            12,
+                            Container(
+                              padding: EdgeInsets.symmetric(horizontal: 10),
+                              margin: EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                border: .symmetric(
+                                  vertical: .new(
+                                    color: _actCol(
+                                      ColorScheme.of(context).tertiaryFixedDim,
+                                      ColorScheme.of(context).secondaryFixedDim,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: .max,
+                                children: [
+                                  _flexible(
+                                    1,
+                                    TextField(widget.textLineDataModel.text),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ],
-                        ),
+                          ),
+                          _flexible(
+                            1,
+                            AudioField(
+                              widget.textLineDataModel.audioEnd,
+                              _actCol(
+                                ColorScheme.of(context).onTertiaryContainer,
+                                ColorScheme.of(context).onSecondaryContainer,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    _flexible(
-                      1,
-                      AudioField(
-                        widget.textLineDataModel.audioEnd,
-                        _actCol(
-                          ColorScheme.of(context).onTertiaryContainer,
-                          ColorScheme.of(context).onSecondaryContainer,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
 
-          if (_isActive)
-            Positioned(
-              left: -20,
-              top: -20,
-              child: TapRegion(
-                groupId: tapRegionGroupId(widget.index),
-                child: GestureDetector(
-                  onTap: () {
-                    print('green === our index is ==  ${widget.index}');
-                    BlocProvider.of<TextFileBloc>(context)
-                        .add(TextFileAddElementAt(widget.index));
-                  },
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(color: Colors.green),
-                    child: SizedBox(width: 40, height: 40),
-                  ),
-                ),
-              ),
-            ),
-          if (_isActive)
-            Positioned(
-              left: -20,
-              bottom: -20,
-              child: TapRegion(
-                groupId: tapRegionGroupId(widget.index),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 76, 135, 175),
-                  ),
-                  child: SizedBox(width: 40, height: 40),
-                ),
-              ),
-            ),
-          if (_isActive)
-            Positioned(
-              right: -40,
-              top: 0,
-              bottom: 0,
-              child: Align(
-                alignment: .centerRight,
-                child: TapRegion(
-                  groupId: tapRegionGroupId(widget.index),
-                  child: GestureDetector(
-                    onTap: () {
-                      print('tap red');
-                    },
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: const Color.fromARGB(255, 175, 76, 122),
+              if (_isActive)
+                Positioned(
+                  left: -40,
+                  top: -20,
+                  child: DeferPointer(
+                    paintOnTop: true,
+                    link: _link,
+                    child: TapRegion(
+                      groupId: tapRegionGroupId(widget.index),
+                      child: GestureDetector(
+                        onTap: () {
+                          print('GREEN  ${widget.index}');
+                          BlocProvider.of<TextFileBloc>(context)
+                              .add(TextFileAddElementAt(widget.index));
+                        },
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(color: Colors.green),
+                          child: SizedBox(width: 40, height: 40),
+                        ),
                       ),
-                      child: SizedBox(width: 40, height: 40),
+                      // ),
                     ),
                   ),
                 ),
-              ),
-            ),
-        ],
+              if (_isActive)
+                Positioned(
+                  left: -40,
+                  bottom: -20,
+                  child: DeferPointer(
+                    paintOnTop: true,
+                    link: _link,
+                    child: TapRegion(
+                      groupId: tapRegionGroupId(widget.index),
+                      child: GestureDetector(
+                        onTap: () {
+                          print('BLUE ${widget.index}');
+                        },
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: const Color.fromARGB(255, 76, 135, 175),
+                          ),
+                          child: SizedBox(width: 40, height: 40),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              if (_isActive)
+                Positioned(
+                  right: -40,
+                  top: 0,
+                  bottom: 0,
+                  child: DeferPointer(
+                    link: _link,
+                    child: Align(
+                      alignment: .centerRight,
+                      child: TapRegion(
+                        groupId: tapRegionGroupId(widget.index),
+                        child: GestureDetector(
+                          onTap: () {
+                            print('RED ${widget.index}');
+                          },
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: const Color.fromARGB(255, 175, 76, 122),
+                            ),
+                            child: SizedBox(width: 40, height: 40),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
