@@ -52,6 +52,7 @@ class _AudioRangeState extends State<AudioRangeSlider> {
               mainAxisAlignment: .center,
               crossAxisAlignment: .center,
               children: [
+                SizedBox(height: 15),
                 Row(
                   children: [
                     Expanded(
