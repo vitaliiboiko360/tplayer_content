@@ -145,8 +145,8 @@ class _LinesBlockState extends State<LinesBlock> {
           Expanded(
             child: Align(
               alignment: .topCenter,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: 1000),
+              child: SizedBox(
+                width: 1100,
                 child: ListView.custom(
                   clipBehavior: .none,
                   controller: _controller,
