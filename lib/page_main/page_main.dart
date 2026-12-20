@@ -96,6 +96,7 @@ class _MainState extends State<Main> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: ColorScheme.of(context).surfaceContainerHigh,
       appBar: AppBarWithScrollChildrenInfo(widget.title),
       body: ContentBody(),
       floatingActionButton: Stack(
