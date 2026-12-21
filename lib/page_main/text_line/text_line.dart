@@ -1,8 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tplayer_content/data/model/text_line.dart';
+import 'package:tplayer_content/path_painter/path_painter.dart';
 import 'package:tplayer_content/state/text_file.dart';
 import 'package:defer_pointer/defer_pointer.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
 
 var tapRegionGroupId = (int index) => 'text-line-group-id-$index';
 
@@ -17,11 +19,6 @@ class TextLine extends StatefulWidget {
 class _StateTextLine extends State<TextLine> {
   late bool _isActive;
   late DeferredPointerHandlerLink _link;
-  static const _numberOfButtons = 3;
-  final List<GlobalKey> _keys = List<GlobalKey>.generate(
-    _numberOfButtons,
-    (i) => GlobalKey(),
-  );
 
   @override
   void initState() {
@@ -175,22 +172,38 @@ class _StateTextLine extends State<TextLine> {
 
               if (_isActive)
                 Positioned(
-                  left: -40,
-                  top: -20,
+                  left: -45,
+                  top: -25,
                   child: DeferPointer(
                     paintOnTop: true,
                     link: _link,
                     child: TapRegion(
                       groupId: tapRegionGroupId(widget.index),
-                      child: GestureDetector(
-                        onTap: () {
-                          print('GREEN  ${widget.index}');
-                          BlocProvider.of<TextFileBloc>(context)
-                              .add(TextFileAddElementAt(widget.index));
-                        },
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(color: Colors.green),
-                          child: SizedBox(width: 40, height: 40),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: ColorScheme.of(context).tertiaryFixedDim,
+                          borderRadius: .all(.circular(5)),
+                          border: .all(
+                            color: ColorScheme.of(context)
+                                .onTertiaryFixedVariant
+                                .withAlpha(128),
+                            width: 2,
+                            style: .solid,
+                          ),
+                        ),
+                        child: IconButton(
+                          iconSize: 30,
+                          // height: 40,
+                          onPressed: () {
+                            BlocProvider.of<TextFileBloc>(context)
+                                .add(TextFileAddElementAt(widget.index));
+                          },
+                          icon: Icon(
+                            Symbols.switch_access_shortcut_add,
+                            fontWeight: .bold,
+                            color: ColorScheme.of(context).onTertiaryFixed
+                                .withAlpha(200),
+                          ),
                         ),
                       ),
                       // ),
@@ -199,22 +212,41 @@ class _StateTextLine extends State<TextLine> {
                 ),
               if (_isActive)
                 Positioned(
-                  left: -40,
-                  bottom: -20,
+                  left: -45,
+                  bottom: -25,
                   child: DeferPointer(
                     paintOnTop: true,
                     link: _link,
                     child: TapRegion(
                       groupId: tapRegionGroupId(widget.index),
-                      child: GestureDetector(
-                        onTap: () {
-                          print('BLUE ${widget.index}');
-                        },
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: const Color.fromARGB(255, 76, 135, 175),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: ColorScheme.of(context).tertiaryFixedDim,
+
+                          borderRadius: .all(.circular(5)),
+                          border: .all(
+                            color: ColorScheme.of(context)
+                                .onTertiaryFixedVariant
+                                .withAlpha(128),
+                            width: 2,
+                            style: .solid,
                           ),
-                          child: SizedBox(width: 40, height: 40),
+                        ),
+                        child: IconButton(
+                          iconSize: 30,
+                          // height: 40,
+                          onPressed: () {
+                            print('BLUE ${widget.index}');
+                          },
+                          icon: Transform.flip(
+                            flipY: true,
+                            child: Icon(
+                              Symbols.switch_access_shortcut_add,
+                              fontWeight: .bold,
+                              color: ColorScheme.of(context).onTertiaryFixed
+                                  .withAlpha(180),
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -223,23 +255,38 @@ class _StateTextLine extends State<TextLine> {
               if (_isActive)
                 Positioned(
                   right: -40,
-                  top: 0,
-                  bottom: 0,
+                  top: -2,
+                  bottom: -2,
                   child: DeferPointer(
                     link: _link,
                     child: Align(
                       alignment: .centerRight,
                       child: TapRegion(
                         groupId: tapRegionGroupId(widget.index),
-                        child: GestureDetector(
-                          onTap: () {
-                            print('RED ${widget.index}');
-                          },
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: const Color.fromARGB(255, 175, 76, 122),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: ColorScheme.of(context).errorContainer,
+
+                            borderRadius: .all(.circular(5)),
+                            border: .all(
+                              color: ColorScheme.of(context).onError
+                                  .withAlpha(128),
+                              width: 2,
+                              style: .solid,
                             ),
-                            child: SizedBox(width: 40, height: 40),
+                          ),
+                          child: IconButton(
+                            iconSize: 25,
+                            // height: 40,
+                            onPressed: () {
+                              print('BLUE ${widget.index}');
+                            },
+                            icon: Icon(
+                              Symbols.backspace_rounded,
+                              weight: 700,
+                              color: ColorScheme.of(context).onSurface
+                                  .withAlpha(180),
+                            ),
                           ),
                         ),
                       ),
