@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tplayer_content/data/model/text_line.dart';
-import 'package:tplayer_content/path_painter/path_painter.dart';
 import 'package:tplayer_content/state/text_file.dart';
 import 'package:defer_pointer/defer_pointer.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -163,7 +162,10 @@ class _StateTextLine extends State<TextLine>
                                 children: [
                                   _flexible(
                                     1,
-                                    TextField(widget.textLineDataModel.text),
+                                    TextEdit(
+                                      widget.textLineDataModel.text,
+                                      widget.index,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -311,7 +313,7 @@ class _StateTextLine extends State<TextLine>
                                       _controllerAnimationRejectDelete.repeat(
                                         reverse: true,
                                         // period: Duration(microseconds: 400),
-                                        count: 5,
+                                        count: 4,
                                       );
                                   tickerFuture.then((value) {
                                     _controllerAnimationRejectDelete.reset();
@@ -405,20 +407,55 @@ class AudioField extends StatelessWidget {
   }
 }
 
-class TextField extends StatelessWidget {
-  TextField(this.string);
+class TextEdit extends StatefulWidget {
+  TextEdit(this.string, this.index);
   String string;
+  int index;
+
+  @override
+  State<TextEdit> createState() => _TextEdit();
+}
+
+class _TextEdit extends State<TextEdit> {
+  late TextEditingController _textEditingController;
+  late FocusNode _focusNode;
+
+  @override
+  void initState() {
+    _textEditingController = TextEditingController(text: widget.string);
+    _focusNode = FocusNode();
+    _focusNode.addListener(() {
+      if (!_focusNode.hasFocus) {
+        print('ready to send to block index=${widget.index}');
+      }
+      if (_focusNode.hasFocus) {
+        print('started editing == ${widget.index}');
+      }
+    });
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _textEditingController.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SelectionArea(
-      child: Text(
-        string,
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.onSecondaryContainer,
-          fontSize: 22,
-        ),
-      ),
+    return TextField(
+      cursorColor: ColorScheme.of(context).primaryFixedDim,
+      controller: _textEditingController,
+      // selectionColor: ColorScheme.of(context).primaryFixed,
+      // backgroundCursorColor: ColorScheme.of(context).secondaryFixedDim,
+      decoration: InputDecoration(border: InputBorder.none, hintText: null),
+      mouseCursor: SystemMouseCursors.text,
+      style: DefaultTextStyle.of(context).style.copyWith(fontSize: 22),
+      showCursor: true,
+      focusNode: _focusNode,
+      enableInteractiveSelection: true,
+      maxLines: null,
     );
   }
 }
