@@ -13,18 +13,34 @@ final class TextFileAddElementAt extends TextFileEvent {
   int index;
 }
 
+final class TextFileDeleteElementAt extends TextFileEvent {
+  TextFileDeleteElementAt(this.index);
+  int index;
+}
+
 class TextFileBloc extends Bloc<TextFileEvent, List<TextLineDataModel>> {
   TextFileBloc() : super(<TextLineDataModel>[]) {
     on<TextFileUpdate>((event, emit) {
       emit(event.data);
     });
     on<TextFileAddElementAt>((event, emit) {
-      state.insert(event.index, TextLineDataModel(text: ''));
+      if (event.index < state.length) {
+        state.insert(event.index, TextLineDataModel(text: ''));
+      } else {
+        state.add(TextLineDataModel(text: ''));
+      }
       if (_callbackOnInsertAt != null) {
         _callbackOnInsertAt!.call(event.index);
       }
       emit(List.from(state));
     });
+
+    on<TextFileDeleteElementAt>(((event, emit) {
+      if (event.index < state.length) {
+        state.removeAt(event.index);
+        emit(List.from(state));
+      }
+    }));
   }
 
   Function(int)? _callbackOnInsertAt;
