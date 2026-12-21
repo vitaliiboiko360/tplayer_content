@@ -16,20 +16,36 @@ class TextLine extends StatefulWidget {
   State<StatefulWidget> createState() => _StateTextLine();
 }
 
-class _StateTextLine extends State<TextLine> {
+class _StateTextLine extends State<TextLine>
+    with SingleTickerProviderStateMixin {
   late bool _isActive;
   late DeferredPointerHandlerLink _link;
+  late final Animation<double> _animationRejectDelete;
+  late AnimationController _controllerAnimationRejectDelete;
 
   @override
   void initState() {
     _isActive = false;
     _link = DeferredPointerHandlerLink();
+    _controllerAnimationRejectDelete = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: 100),
+      value: 0.5,
+    );
+
+    _animationRejectDelete = Tween(begin: -10.0, end: 10.0).animate(
+      CurvedAnimation(
+        parent: _controllerAnimationRejectDelete,
+        curve: Curves.easeInOut,
+      ),
+    );
     super.initState();
   }
 
   @override
   void dispose() {
     _link.dispose();
+    _controllerAnimationRejectDelete.dispose();
     super.dispose();
   }
 
@@ -236,7 +252,8 @@ class _StateTextLine extends State<TextLine> {
                           iconSize: 30,
                           // height: 40,
                           onPressed: () {
-                            print('BLUE ${widget.index}');
+                            BlocProvider.of<TextFileBloc>(context)
+                                .add(TextFileAddElementAt(widget.index + 1));
                           },
                           icon: Transform.flip(
                             flipY: true,
@@ -257,35 +274,65 @@ class _StateTextLine extends State<TextLine> {
                   right: -40,
                   top: -2,
                   bottom: -2,
-                  child: DeferPointer(
-                    link: _link,
-                    child: Align(
-                      alignment: .centerRight,
-                      child: TapRegion(
-                        groupId: tapRegionGroupId(widget.index),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: ColorScheme.of(context).errorContainer,
+                  child: AnimatedBuilder(
+                    animation: _animationRejectDelete,
+                    builder: (context, child) {
+                      return Transform.translate(
+                        offset: Offset(_animationRejectDelete.value, 0),
+                        child: child,
+                      );
+                    },
+                    child: DeferPointer(
+                      link: _link,
+                      child: Align(
+                        alignment: .centerRight,
+                        child: TapRegion(
+                          groupId: tapRegionGroupId(widget.index),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: ColorScheme.of(context).errorContainer,
 
-                            borderRadius: .all(.circular(5)),
-                            border: .all(
-                              color: ColorScheme.of(context).onError
-                                  .withAlpha(128),
-                              width: 2,
-                              style: .solid,
+                              borderRadius: .all(.circular(5)),
+                              border: .all(
+                                color: ColorScheme.of(context).onError
+                                    .withAlpha(128),
+                                width: 2,
+                                style: .solid,
+                              ),
                             ),
-                          ),
-                          child: IconButton(
-                            iconSize: 25,
-                            // height: 40,
-                            onPressed: () {
-                              print('BLUE ${widget.index}');
-                            },
-                            icon: Icon(
-                              Symbols.backspace_rounded,
-                              weight: 700,
-                              color: ColorScheme.of(context).onSurface
-                                  .withAlpha(180),
+                            child: IconButton(
+                              iconSize: 25,
+                              // height: 40,
+                              onPressed: () {
+                                if (widget.textLineDataModel.text
+                                    .trim()
+                                    .isNotEmpty) {
+                                  final tickerFuture =
+                                      _controllerAnimationRejectDelete.repeat(
+                                        reverse: true,
+                                        // period: Duration(microseconds: 400),
+                                        count: 5,
+                                      );
+                                  tickerFuture.then((value) {
+                                    _controllerAnimationRejectDelete.reset();
+                                    _controllerAnimationRejectDelete.value =
+                                        0.5;
+                                  });
+                                  return;
+                                }
+
+                                BlocProvider.of<TextFileBloc>(context)
+                                    .add(TextFileDeleteElementAt(widget.index));
+                                setState(() {
+                                  _isActive = false;
+                                });
+                              },
+                              icon: Icon(
+                                Symbols.backspace_rounded,
+                                weight: 700,
+                                color: ColorScheme.of(context).onSurface
+                                    .withAlpha(180),
+                              ),
                             ),
                           ),
                         ),
