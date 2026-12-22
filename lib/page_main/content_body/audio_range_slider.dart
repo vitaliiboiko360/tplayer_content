@@ -24,7 +24,7 @@ class AudioRangeSlider extends StatefulWidget {
   State<StatefulWidget> createState() => _AudioRangeState();
 }
 
-const double _max = 60;
+const double _kDefaultRangeSliderMaxValue = 60;
 
 class _AudioRangeState extends State<AudioRangeSlider> {
   double _window = 0;
@@ -481,7 +481,7 @@ class SelectionRangeSlider extends StatefulWidget {
 }
 
 class _SelectionRangeSliderState extends State<SelectionRangeSlider> {
-  RangeValues _range = RangeValues(0, _max);
+  RangeValues _range = RangeValues(0, _kDefaultRangeSliderMaxValue);
 
   RangeLabels _getUpdatedLabels(double startOffset) {
     double newStart = roundDouble(_range.start + startOffset);
@@ -499,7 +499,13 @@ class _SelectionRangeSliderState extends State<SelectionRangeSlider> {
       //     !nearEqual(prevState.audioEnd, currentState.audioEnd, kEpsilon),
       listener: (context, state) {
         setState(() {
-          _range = RangeValues(state.audioStart, state.audioEnd);
+          double startOffset = BlocProvider.of<SelectionAudioBloc>(context)
+              .state
+              .start;
+          _range = RangeValues(
+            state.audioStart - startOffset,
+            state.audioEnd - startOffset,
+          );
         });
       },
       child: BlocSelector<SelectionAudioBloc, SelectionAudioState, double>(
@@ -508,7 +514,7 @@ class _SelectionRangeSliderState extends State<SelectionRangeSlider> {
         },
         builder: (BuildContext context, double newStart) {
           return RangeSlider(
-            key: ValueKey((newStart)),
+            key: ValueKey(newStart),
             min: 0,
             max: 60,
             divisions: 6000,
