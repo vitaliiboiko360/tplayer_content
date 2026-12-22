@@ -88,7 +88,15 @@ class _LinesBlockState extends State<LinesBlock> {
       _topOffsetY = topOffseY;
     });
     BlocProvider.of<TextFileBloc>(context).setCallbackOnInsertAt((int index) {
-      _keys.insert(index, GlobalKey());
+      if (index < _keys.length) {
+        _keys.insert(index, GlobalKey());
+      } else {
+        _keys.add(GlobalKey());
+      }
+    });
+
+    BlocProvider.of<TextFileBloc>(context).setCallbackOnDeleteAt((int index) {
+      _keys.removeAt(index);
     });
     super.initState();
   }
