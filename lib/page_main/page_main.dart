@@ -11,7 +11,7 @@ import 'package:tplayer_content/audio/audio.dart';
 import 'package:tplayer_content/data/model/text_line.dart';
 import 'package:tplayer_content/file_picker/file_picker.dart';
 import 'package:tplayer_content/page_main/content_body/content_body.dart';
-import 'package:tplayer_content/page_main/content_body/lines_block.dart';
+import 'package:tplayer_content/state/active_tile_index.dart';
 import 'package:tplayer_content/state/text_file.dart';
 
 class PageMain extends StatelessWidget {
@@ -22,6 +22,7 @@ class PageMain extends StatelessWidget {
       providers: [
         BlocProvider(create: (BuildContext context) => TextFileBloc()),
         BlocProvider(create: (BuildContext context) => ScrollChildBloc()),
+        BlocProvider(create: (BuildContext context) => ActiveTileIndexBloc()),
       ],
       child: Main(),
     );

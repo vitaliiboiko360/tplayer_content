@@ -1,6 +1,12 @@
+import 'dart:math';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tplayer_content/audio/audio.dart';
 import 'package:tplayer_content/data/model/text_line.dart';
+import 'package:tplayer_content/state/active_tile_index.dart';
+import 'package:tplayer_content/state/line_audio.dart';
+import 'package:tplayer_content/state/selection_audio.dart';
 import 'package:tplayer_content/state/text_file.dart';
 import 'package:defer_pointer/defer_pointer.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -17,15 +23,15 @@ class TextLine extends StatefulWidget {
 
 class _StateTextLine extends State<TextLine>
     with SingleTickerProviderStateMixin {
-  late ValueNotifier<bool> _isActive;
   late DeferredPointerHandlerLink _link;
   late final Animation<double> _animationRejectDelete;
   late AnimationController _controllerAnimationRejectDelete;
 
+  bool get _isActive =>
+      widget.index ==
+      BlocProvider.of<ActiveTileIndexBloc>(context, listen: true).state;
   @override
   void initState() {
-    _isActive = ValueNotifier<bool>(false);
-
     _link = DeferredPointerHandlerLink();
     _controllerAnimationRejectDelete = AnimationController(
       vsync: this,
@@ -39,14 +45,26 @@ class _StateTextLine extends State<TextLine>
         curve: Curves.easeInOut,
       ),
     );
+    BlocProvider.of<ActiveTileIndexBloc>(context).stream.listen((int index) {
+      if (!mounted) return;
+      if (index != widget.index) return;
 
-    _isActive.addListener(() {
-      if (_isActive.value) {
-        double lineStart = widget.textLineDataModel.audioStart;
-        double lineEnd = widget.textLineDataModel.audioEnd;
+      double lineStart = widget.textLineDataModel.audioStart;
+      double lineEnd = widget.textLineDataModel.audioEnd;
+      final audioDuration = BlocProvider.of<AudioBloc>(context)
+          .state
+          .audioDuration;
+      double newEnd = 0;
+      while (newEnd <= lineEnd) {
+        newEnd += 30;
       }
+      newEnd = min(newEnd, audioDuration);
+      double newStart = max(0, newEnd - 60);
+      BlocProvider.of<SelectionAudioBloc>(context)
+          .add(SelectionAudioUpdate(newStart, newEnd));
+      BlocProvider.of<LineAudioBloc>(context)
+          .add(LineAudioUpdate(lineStart, lineEnd));
     });
-
     super.initState();
   }
 
@@ -54,11 +72,10 @@ class _StateTextLine extends State<TextLine>
   void dispose() {
     _link.dispose();
     _controllerAnimationRejectDelete.dispose();
-    _isActive.dispose();
     super.dispose();
   }
 
-  Color _actCol(Color fst, Color snd) => _isActive.value ? fst : snd;
+  Color _actCol(Color fst, Color snd) => _isActive ? fst : snd;
 
   Widget _flexible(int flexValue, Widget child) =>
       Flexible(flex: flexValue, fit: FlexFit.tight, child: child);
@@ -67,8 +84,8 @@ class _StateTextLine extends State<TextLine>
   Widget build(BuildContext context) {
     return Container(
       margin: .symmetric(
-        vertical: _isActive.value ? 20 : 0,
-        horizontal: _isActive.value ? 20 : 0,
+        vertical: _isActive ? 20 : 0,
+        horizontal: _isActive ? 20 : 0,
       ),
       child: DeferredPointerHandler(
         link: _link,
@@ -80,18 +97,20 @@ class _StateTextLine extends State<TextLine>
                 child: TapRegion(
                   groupId: tapRegionGroupId(widget.index),
                   onTapInside: (event) {
-                    setState(() {
-                      if (!_isActive.value) {
-                        _isActive.value = true;
-                      }
-                    });
+                    // setState(() {
+                    //   if (!_isActive) {
+                    //     _isActive = true;
+                    //   }
+                    // });
+                    BlocProvider.of<ActiveTileIndexBloc>(context)
+                        .add(ActiveTileIndexUpdate(widget.index));
                   },
                   onTapOutside: (event) {
-                    setState(() {
-                      if (_isActive.value) {
-                        _isActive.value = false;
-                      }
-                    });
+                    // setState(() {
+                    //   if (_isActive) {
+                    //     _isActive = false;
+                    //   }
+                    // });
                   },
                   child: DecoratedBox(
                     decoration: BoxDecoration(
@@ -173,7 +192,7 @@ class _StateTextLine extends State<TextLine>
                 ),
               ),
 
-              if (_isActive.value)
+              if (_isActive)
                 Positioned(
                   left: -45,
                   top: -25,
@@ -213,7 +232,7 @@ class _StateTextLine extends State<TextLine>
                     ),
                   ),
                 ),
-              if (_isActive.value)
+              if (_isActive)
                 Positioned(
                   left: -45,
                   bottom: -25,
@@ -256,7 +275,7 @@ class _StateTextLine extends State<TextLine>
                     ),
                   ),
                 ),
-              if (_isActive.value)
+              if (_isActive)
                 Positioned(
                   right: -40,
                   top: -2,
@@ -310,9 +329,11 @@ class _StateTextLine extends State<TextLine>
 
                                 BlocProvider.of<TextFileBloc>(context)
                                     .add(TextFileDeleteElementAt(widget.index));
-                                setState(() {
-                                  _isActive.value = false;
-                                });
+                                // setState(() {
+                                //   _isActive = false;
+                                // });
+                                BlocProvider.of<ActiveTileIndexBloc>(context)
+                                    .add(ActiveTileIndexUpdate(-1));
                               },
                               icon: Icon(
                                 Symbols.backspace_rounded,
