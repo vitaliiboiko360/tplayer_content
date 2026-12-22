@@ -18,6 +18,12 @@ final class TextFileDeleteElementAt extends TextFileEvent {
   int index;
 }
 
+final class TextFileUpdateTextOfElementAt extends TextFileEvent {
+  TextFileUpdateTextOfElementAt(this.text, this.index);
+  String text;
+  int index;
+}
+
 class TextFileBloc extends Bloc<TextFileEvent, List<TextLineDataModel>> {
   TextFileBloc() : super(<TextLineDataModel>[]) {
     on<TextFileUpdate>((event, emit) {
@@ -47,6 +53,13 @@ class TextFileBloc extends Bloc<TextFileEvent, List<TextLineDataModel>> {
         emit(List.from(state));
       }
     }));
+
+    on<TextFileUpdateTextOfElementAt>((event, emit) {
+      if (event.index < state.length) {
+        state[event.index] = state[event.index].copyWith(text: event.text);
+        emit(List.from(state));
+      }
+    });
   }
 
   Function(int)? _onInsertAt;
