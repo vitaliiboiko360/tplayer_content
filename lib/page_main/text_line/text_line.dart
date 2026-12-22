@@ -391,6 +391,7 @@ class TextEdit extends StatefulWidget {
 class _TextEdit extends State<TextEdit> {
   late TextEditingController _textEditingController;
   late FocusNode _focusNode;
+  bool _isCheckedIn = false;
 
   @override
   void initState() {
@@ -398,10 +399,22 @@ class _TextEdit extends State<TextEdit> {
     _focusNode = FocusNode();
     _focusNode.addListener(() {
       if (_focusNode.hasFocus) {
-        print('started editing == ${widget.index}');
+        // print('started editing == ${widget.index}');
+        _isCheckedIn = true;
       }
       if (!_focusNode.hasFocus) {
-        print('ready to send to block index=${widget.index}');
+        // print('ready to send to block index=${widget.index}');
+        if (_isCheckedIn) {
+          _isCheckedIn = false;
+          if (_textEditingController.value.text != widget.string) {
+            BlocProvider.of<TextFileBloc>(context).add(
+              TextFileUpdateTextOfElementAt(
+                _textEditingController.value.text,
+                widget.index,
+              ),
+            );
+          }
+        }
       }
     });
     super.initState();
