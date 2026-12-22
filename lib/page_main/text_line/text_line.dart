@@ -52,31 +52,6 @@ class _StateTextLine extends State<TextLine>
 
   Widget _flexible(int flexValue, Widget child) =>
       Flexible(flex: flexValue, fit: FlexFit.tight, child: child);
-  Widget _verticalDivider(BuildContext context) => Padding(
-    padding: .all(3),
-    child: Column(
-      children: [
-        ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: 10),
-          child: VerticalDivider(
-            color: Theme.of(context).colorScheme.secondary,
-            width: 6,
-            thickness: 1,
-            radius: .circular(0),
-            indent: 0,
-            endIndent: 0,
-          ),
-        ),
-      ],
-    ),
-  );
-
-  Widget _ifActiveAddTopBotPadding(Widget child) {
-    if (_isActive) {
-      return Container(margin: .symmetric(vertical: 20), child: child);
-    }
-    return child;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -350,40 +325,6 @@ class _StateTextLine extends State<TextLine>
   }
 }
 
-Widget addButtonsIfActive(bool isActive, int index, Widget child) {
-  if (isActive) {
-    return Column(
-      children: [
-        Stack(
-          children: [
-            TapRegion(
-              groupId: tapRegionGroupId(index),
-              child: DecoratedBox(
-                decoration: BoxDecoration(color: Colors.green),
-                child: SizedBox(width: 100, height: 100),
-              ),
-            ),
-          ],
-        ),
-        child,
-        Stack(
-          children: [
-            TapRegion(
-              groupId: tapRegionGroupId(index),
-              child: DecoratedBox(
-                decoration: BoxDecoration(color: Colors.green),
-                child: SizedBox(width: 100, height: 100),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  } else {
-    return child;
-  }
-}
-
 class AudioField extends StatelessWidget {
   const AudioField(this.number, this.color, {super.key});
   final double number;
@@ -425,11 +366,11 @@ class _TextEdit extends State<TextEdit> {
     _textEditingController = TextEditingController(text: widget.string);
     _focusNode = FocusNode();
     _focusNode.addListener(() {
-      if (!_focusNode.hasFocus) {
-        print('ready to send to block index=${widget.index}');
-      }
       if (_focusNode.hasFocus) {
         print('started editing == ${widget.index}');
+      }
+      if (!_focusNode.hasFocus) {
+        print('ready to send to block index=${widget.index}');
       }
     });
     super.initState();
