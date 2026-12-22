@@ -17,14 +17,15 @@ class TextLine extends StatefulWidget {
 
 class _StateTextLine extends State<TextLine>
     with SingleTickerProviderStateMixin {
-  late bool _isActive;
+  late ValueNotifier<bool> _isActive;
   late DeferredPointerHandlerLink _link;
   late final Animation<double> _animationRejectDelete;
   late AnimationController _controllerAnimationRejectDelete;
 
   @override
   void initState() {
-    _isActive = false;
+    _isActive = ValueNotifier<bool>(false);
+
     _link = DeferredPointerHandlerLink();
     _controllerAnimationRejectDelete = AnimationController(
       vsync: this,
@@ -38,6 +39,14 @@ class _StateTextLine extends State<TextLine>
         curve: Curves.easeInOut,
       ),
     );
+
+    _isActive.addListener(() {
+      if (_isActive.value) {
+        double lineStart = widget.textLineDataModel.audioStart;
+        double lineEnd = widget.textLineDataModel.audioEnd;
+      }
+    });
+
     super.initState();
   }
 
@@ -45,10 +54,11 @@ class _StateTextLine extends State<TextLine>
   void dispose() {
     _link.dispose();
     _controllerAnimationRejectDelete.dispose();
+    _isActive.dispose();
     super.dispose();
   }
 
-  Color _actCol(Color fst, Color snd) => _isActive ? fst : snd;
+  Color _actCol(Color fst, Color snd) => _isActive.value ? fst : snd;
 
   Widget _flexible(int flexValue, Widget child) =>
       Flexible(flex: flexValue, fit: FlexFit.tight, child: child);
@@ -57,8 +67,8 @@ class _StateTextLine extends State<TextLine>
   Widget build(BuildContext context) {
     return Container(
       margin: .symmetric(
-        vertical: _isActive ? 20 : 0,
-        horizontal: _isActive ? 20 : 0,
+        vertical: _isActive.value ? 20 : 0,
+        horizontal: _isActive.value ? 20 : 0,
       ),
       child: DeferredPointerHandler(
         link: _link,
@@ -71,15 +81,15 @@ class _StateTextLine extends State<TextLine>
                   groupId: tapRegionGroupId(widget.index),
                   onTapInside: (event) {
                     setState(() {
-                      if (!_isActive) {
-                        _isActive = true;
+                      if (!_isActive.value) {
+                        _isActive.value = true;
                       }
                     });
                   },
                   onTapOutside: (event) {
                     setState(() {
-                      if (_isActive) {
-                        _isActive = false;
+                      if (_isActive.value) {
+                        _isActive.value = false;
                       }
                     });
                   },
@@ -163,7 +173,7 @@ class _StateTextLine extends State<TextLine>
                 ),
               ),
 
-              if (_isActive)
+              if (_isActive.value)
                 Positioned(
                   left: -45,
                   top: -25,
@@ -203,7 +213,7 @@ class _StateTextLine extends State<TextLine>
                     ),
                   ),
                 ),
-              if (_isActive)
+              if (_isActive.value)
                 Positioned(
                   left: -45,
                   bottom: -25,
@@ -246,7 +256,7 @@ class _StateTextLine extends State<TextLine>
                     ),
                   ),
                 ),
-              if (_isActive)
+              if (_isActive.value)
                 Positioned(
                   right: -40,
                   top: -2,
@@ -301,7 +311,7 @@ class _StateTextLine extends State<TextLine>
                                 BlocProvider.of<TextFileBloc>(context)
                                     .add(TextFileDeleteElementAt(widget.index));
                                 setState(() {
-                                  _isActive = false;
+                                  _isActive.value = false;
                                 });
                               },
                               icon: Icon(

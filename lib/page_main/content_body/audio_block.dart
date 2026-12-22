@@ -22,8 +22,8 @@ class _AudioBlockState extends State<AudioBlock> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AudioBloc, AudioBlockState>(
-      builder: (BuildContext context, AudioBlockState audioState) {
+    return BlocBuilder<AudioBloc, AudioBlocState>(
+      builder: (BuildContext context, AudioBlocState audioState) {
         if (audioState.isError) {
           return errorWidget(context, audioState);
         }
@@ -66,10 +66,7 @@ class _AudioBlockState extends State<AudioBlock> {
   }
 }
 
-Widget errorWidget(
-  BuildContext context,
-  AudioBlockState audioState,
-) => SizedBox(
+Widget errorWidget(BuildContext context, AudioBlocState audioState) => SizedBox(
   height: kAudioBlockHeightEmpty,
   child: DecoratedBox(
     decoration: BoxDecoration(

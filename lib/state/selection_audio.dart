@@ -21,6 +21,11 @@ final class SelectionAudioUpdateEnd extends SelectionAudioEvent {
   double end;
 }
 
+final class SelectionAudioCalculateNewStartAndEnd extends SelectionAudioEvent {
+  SelectionAudioCalculateNewStartAndEnd(this.start);
+  double start;
+}
+
 class SelectionAudioBloc
     extends Bloc<SelectionAudioEvent, SelectionAudioState> {
   SelectionAudioBloc() : super(SelectionAudioState()) {

@@ -30,8 +30,8 @@ final class AudioPlay extends AudioEvent {}
 
 final class AudioPause extends AudioEvent {}
 
-class AudioBloc extends Bloc<AudioEvent, AudioBlockState> {
-  AudioBloc() : super(AudioBlockState()) {
+class AudioBloc extends Bloc<AudioEvent, AudioBlocState> {
+  AudioBloc() : super(AudioBlocState()) {
     on<AddAudioSource>((event, emit) {
       state.fileName = event.fileName;
       try {
@@ -39,26 +39,26 @@ class AudioBloc extends Bloc<AudioEvent, AudioBlockState> {
       } catch (e) {
         state.isError = true;
         state.errorMessage = e.toString();
-        emit(AudioBlockState.copyFrom(state));
+        emit(AudioBlocState.copyFrom(state));
       }
       if (state.isError) state.isError = false;
       if (state.errorMessage.isNotEmpty) state.errorMessage = '';
       state.isInitialized = true;
-      emit(AudioBlockState.copyFrom(state));
+      emit(AudioBlocState.copyFrom(state));
     });
 
     on<AudioPlay>((event, emit) {
       if (!state.isInitialized) return;
       _player.play();
       state.isPlaying = true;
-      emit(AudioBlockState.copyFrom(state));
+      emit(AudioBlocState.copyFrom(state));
     });
 
     on<AudioPause>((event, emit) {
       if (!state.isInitialized) return;
       _player.pause();
       state.isPlaying = false;
-      emit(AudioBlockState.copyFrom(state));
+      emit(AudioBlocState.copyFrom(state));
     });
   }
 
@@ -66,8 +66,8 @@ class AudioBloc extends Bloc<AudioEvent, AudioBlockState> {
   AudioPlayer get player => _player;
 }
 
-class AudioBlockState {
-  AudioBlockState({
+class AudioBlocState {
+  AudioBlocState({
     this.isPlaying = false,
     this.isInitialized = false,
     this.fileName = '',
@@ -82,8 +82,8 @@ class AudioBlockState {
   bool isError;
   String errorMessage;
 
-  factory AudioBlockState.copyFrom(AudioBlockState other) {
-    return AudioBlockState(
+  factory AudioBlocState.copyFrom(AudioBlocState other) {
+    return AudioBlocState(
       isPlaying: other.isPlaying,
       isInitialized: other.isInitialized,
       fileName: other.fileName,

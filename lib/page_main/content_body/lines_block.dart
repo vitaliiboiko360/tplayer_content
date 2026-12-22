@@ -81,12 +81,15 @@ class _LinesBlockState extends State<LinesBlock> {
   @override
   void initState() {
     _controller = ScrollController();
+
     onFileJson();
+
     WidgetsBinding.instance.addPostFrameCallback((Duration duration) {
       final renderBox = context.findRenderObject() as RenderBox;
       final topOffseY = renderBox.localToGlobal(.zero).dy;
       _topOffsetY = topOffseY;
     });
+
     BlocProvider.of<TextFileBloc>(context).setCallbackOnInsertAt((int index) {
       if (index < _keys.length) {
         _keys.insert(index, GlobalKey());

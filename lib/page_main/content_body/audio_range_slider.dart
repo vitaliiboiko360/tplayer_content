@@ -154,7 +154,7 @@ class _AudioRangeState extends State<AudioRangeSlider> {
                                         ),
                                         BlocSelector<
                                           AudioBloc,
-                                          AudioBlockState,
+                                          AudioBlocState,
                                           double
                                         >(
                                           selector: (state) =>
