@@ -175,6 +175,7 @@ class _LinesBlockState extends State<LinesBlock> {
                             maxHeight: MediaQuery.sizeOf(context).height / 2.5,
                           ),
                           child: Container(
+                            margin: .directional(top: 20),
                             color: ColorScheme.of(context).surfaceContainerHigh,
                           ),
                         );
