@@ -15,7 +15,7 @@ class App extends StatelessWidget {
         title: 'tplayer content editor',
         theme: ThemeData(
           colorScheme: .fromSeed(
-            seedColor: const Color.fromARGB(255, 58, 154, 183),
+            seedColor: const Color(0xFF85CED1), // const Color(0xFF3A9AB7),
           ),
         ),
         initialRoute: '/',
