@@ -100,32 +100,38 @@ class _MainState extends State<Main> {
       backgroundColor: ColorScheme.of(context).surfaceContainerHigh,
       appBar: AppBarWithScrollChildrenInfo(widget.title),
       body: ContentBody(),
-      floatingActionButton: Stack(
-        children: [
-          Align(
-            alignment: .topLeft,
-            child: Padding(
-              padding: .all(30),
-              child: FloatingActionButton(
-                onPressed: () => _onClickOpen(context),
-                tooltip: 'Open',
-                child: const Icon(Icons.file_open),
+      floatingActionButton: Align(
+        alignment: .topCenter,
+        child: ConstrainedBox(
+          constraints: .new(maxWidth: 1260),
+          child: Stack(
+            children: [
+              Align(
+                alignment: .topLeft,
+                child: Padding(
+                  padding: .all(30),
+                  child: FloatingActionButton(
+                    onPressed: () => _onClickOpen(context),
+                    tooltip: 'Open',
+                    child: const Icon(Icons.file_open),
+                  ),
+                ),
               ),
-            ),
-          ),
-          Align(
-            alignment: .topRight,
-            child: Padding(
-              padding: .directional(start: 30, top: 30, end: 0, bottom: 30),
-              child: FloatingActionButton(
-                onPressed: null, //() => {},
-                foregroundColor: ThemeData.light().disabledColor,
-                tooltip: 'Save',
-                child: const Icon(Icons.file_download),
+              Align(
+                alignment: .topRight,
+                child: Padding(
+                  padding: .directional(start: 30, top: 30, end: 0, bottom: 30),
+                  child: FloatingActionButton(
+                    onPressed: null, //() => {},
+                    foregroundColor: ThemeData.light().disabledColor,
+                    tooltip: 'Save',
+                    child: const Icon(Icons.file_download),
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
