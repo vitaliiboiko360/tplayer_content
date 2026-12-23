@@ -40,6 +40,7 @@ class AudioBloc extends Bloc<AudioEvent, AudioBlocState> {
         state.isError = true;
         state.errorMessage = e.toString();
         emit(AudioBlocState.copyFrom(state));
+        return;
       }
       if (state.isError) state.isError = false;
       if (state.errorMessage.isNotEmpty) state.errorMessage = '';
