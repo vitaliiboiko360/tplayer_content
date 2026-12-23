@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/physics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tplayer_content/audio/audio.dart';
 import 'package:flutter/services.dart';
@@ -34,6 +35,13 @@ class _AudioRangeState extends State<AudioRangeSlider> {
           Duration.secondsPerMinute.toDouble())
       ? callback
       : null;
+
+  @override
+  void initState() {
+    BlocProvider.of<AudioBloc>(context).player.positionStream
+        .listen((Duration dur) {});
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +102,44 @@ class _AudioRangeState extends State<AudioRangeSlider> {
                         ),
                       ),
                     ),
-                    Spacer(flex: 8),
+                    Spacer(flex: 3),
+                    Expanded(
+                      flex: 2,
+                      child: BlocSelector<AudioBloc, AudioBlocState, double>(
+                        selector: (state) => state.audioDuration,
+                        builder: (context, audioDuration) {
+                          return Center(
+                            child: Row(
+                              mainAxisAlignment: .center,
+                              spacing: 3,
+                              children: [
+                                StreamBuilder(
+                                  stream: BlocProvider.of<AudioBloc>(context)
+                                      .player
+                                      .positionStream,
+                                  builder:
+                                      (context, AsyncSnapshot<Duration> snap) {
+                                        if (snap.hasError ||
+                                            snap.connectionState ==
+                                                    ConnectionState.waiting &&
+                                                !snap.hasData) {
+                                          return Text('0.0');
+                                        }
+                                        return Text(
+                                          (snap.data!.inMilliseconds / 1000)
+                                              .toStringAsFixed(2),
+                                        );
+                                      },
+                                ),
+                                Text(' of '),
+                                Text('${audioDuration.toStringAsFixed(2)}'),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    Spacer(flex: 3),
                     Expanded(
                       flex: 1,
                       child: Stack(
@@ -118,52 +163,7 @@ class _AudioRangeState extends State<AudioRangeSlider> {
                                     selector: (state) => state.end,
                                     builder: (context, end) => Column(
                                       crossAxisAlignment: .start,
-                                      children: [
-                                        Text(end.toStringAsFixed(2)),
-                                        Align(
-                                          alignment: .center,
-                                          child: ConstrainedBox(
-                                            constraints: .new(
-                                              maxWidth:
-                                                  TextPainter.computeWidth(
-                                                    text: TextSpan(
-                                                      text: end.toStringAsFixed(
-                                                        2,
-                                                      ),
-                                                      style: TextStyle(
-                                                        fontSize: 16,
-                                                      ),
-                                                    ),
-                                                    textDirection:
-                                                        TextDirection.ltr,
-                                                    textScaler:
-                                                        MediaQuery.textScalerOf(
-                                                          context,
-                                                        ), // counts user font scaling
-                                                  ),
-                                            ),
-                                            child: Divider(
-                                              height: 3,
-                                              thickness: 1,
-                                              indent: 1,
-                                              endIndent: 1,
-                                              color: ColorScheme.of(context)
-                                                  .secondary,
-                                            ),
-                                          ),
-                                        ),
-                                        BlocSelector<
-                                          AudioBloc,
-                                          AudioBlocState,
-                                          double
-                                        >(
-                                          selector: (state) =>
-                                              state.audioDuration,
-                                          builder: (context, audioDuration) => Text(
-                                            'total: ${audioDuration.toStringAsFixed(2)}',
-                                          ),
-                                        ),
-                                      ],
+                                      children: [Text(end.toStringAsFixed(2))],
                                     ),
                                   ),
                             ),
@@ -218,8 +218,34 @@ class _AudioRangeState extends State<AudioRangeSlider> {
                     Expanded(
                       flex: 3,
                       child: IconButton(
-                        onPressed: () {},
-                        icon: Icon(Icons.play_arrow_rounded, size: 50),
+                        onPressed:
+                            BlocProvider.of<AudioBloc>(context)
+                                .state
+                                .isInitialized
+                            ? () {
+                                if (BlocProvider.of<AudioBloc>(context)
+                                    .state
+                                    .isPlaying) {
+                                  BlocProvider.of<AudioBloc>(context)
+                                      .add(AudioPause());
+                                } else {
+                                  BlocProvider.of<AudioBloc>(context)
+                                      .add(AudioPlay());
+                                }
+                              }
+                            : null,
+                        icon: Icon(
+                          BlocProvider.of<AudioBloc>(context).state.isPlaying
+                              ? Symbols.play_pause_rounded
+                              : Icons.play_arrow_rounded,
+                          size: 50,
+                          color:
+                              BlocProvider.of<AudioBloc>(context)
+                                  .state
+                                  .isInitialized
+                              ? ColorScheme.of(context).onPrimaryFixed
+                              : ThemeData.light().disabledColor,
+                        ),
                       ),
                     ),
                     Spacer(flex: 1),
