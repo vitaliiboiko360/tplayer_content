@@ -81,11 +81,43 @@ Widget errorWidget(BuildContext context, AudioBlocState audioState) => SizedBox(
           crossAxisAlignment: .center,
           children: [
             Align(
-              child: Text(
-                'File: ${audioState.fileName} Error: ${audioState.errorMessage}',
-                style: TextStyle(
-                  fontSize: 18,
-                  color: Theme.of(context).colorScheme.primary,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: ColorScheme.of(context).errorContainer,
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          'File: ',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: ColorScheme.of(context).onErrorContainer,
+                          ),
+                        ),
+                        Text(
+                          audioState.fileName,
+                          style: .new(
+                            fontSize: 18,
+                            color: ColorScheme.of(context).onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Text('Error: '),
+                        Text(
+                          audioState.errorMessage,
+                          style: .new(
+                            fontSize: 18,
+                            color: ColorScheme.of(context).onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),
