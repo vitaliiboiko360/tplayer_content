@@ -212,8 +212,9 @@ class _AudioRangeState extends State<AudioRangeSlider> {
                         ),
                       ),
                     ),
-                    Spacer(flex: 4),
-                    Expanded(flex: 3, child: AudioTimeInputField('start')),
+                    Spacer(flex: 2),
+                    Expanded(flex: 4, child: AudioTimeInputField('start')),
+                    Spacer(flex: 1),
                     Expanded(
                       flex: 3,
                       child: IconButton(
@@ -221,8 +222,9 @@ class _AudioRangeState extends State<AudioRangeSlider> {
                         icon: Icon(Icons.play_arrow_rounded, size: 50),
                       ),
                     ),
-                    Expanded(flex: 3, child: AudioTimeInputField('end')),
-                    Spacer(flex: 4),
+                    Spacer(flex: 1),
+                    Expanded(flex: 4, child: AudioTimeInputField('end')),
+                    Spacer(flex: 2),
                     Expanded(
                       flex: 2,
                       child: Padding(
@@ -369,7 +371,7 @@ class _AudioTimeInputFieldState extends State<AudioTimeInputField> {
                 ),
               ),
               Expanded(
-                flex: 1,
+                flex: 2,
                 child: TextField(
                   controller: _controller..text = _formatValue(selectedValue),
                   onChanged: (value) {
