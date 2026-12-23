@@ -113,6 +113,18 @@ class _MainState extends State<Main> {
               ),
             ),
           ),
+          Align(
+            alignment: .topRight,
+            child: Padding(
+              padding: .directional(start: 30, top: 30, end: 0, bottom: 30),
+              child: FloatingActionButton(
+                onPressed: null, //() => {},
+                foregroundColor: ThemeData.light().disabledColor,
+                tooltip: 'Save',
+                child: const Icon(Icons.file_download),
+              ),
+            ),
+          ),
         ],
       ),
     );
