@@ -389,7 +389,10 @@ class _AudioTimeInputFieldState extends State<AudioTimeInputField> {
                       RegExp(r'^\d{0,3}\.?\d{0,2}'),
                     ),
                   ],
-                  decoration: InputDecoration(labelText: widget.fieldLabel),
+                  decoration: InputDecoration(
+                    floatingLabelAlignment: .center,
+                    label: Center(child: Text(widget.fieldLabel)),
+                  ),
                   textAlign: .center,
                 ),
               ),
