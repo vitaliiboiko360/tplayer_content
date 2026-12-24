@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/physics.dart';
@@ -12,6 +13,13 @@ import 'package:flutter/foundation.dart';
 
 const double kAudioBlockHeightFull = 120;
 const double kEpsilon = 0.001;
+
+Duration secondsDoubleToDuration(double seconds) {
+  return Duration(
+    seconds: seconds.truncate(),
+    milliseconds: ((seconds - seconds.truncate()) * 1000).truncate(),
+  );
+}
 
 double roundDouble(double value, [int places = 2]) {
   num mod = pow(10.0, places);
@@ -29,6 +37,7 @@ const double _kDefaultRangeSliderMaxValue = 60;
 
 class _AudioRangeState extends State<AudioRangeSlider> {
   double _window = 0;
+  StreamSubscription<Duration>? _sub;
   String _textTitle(String fileName) => 'Audio file: $fileName';
   VoidCallback? _getOnPressed(BuildContext context, VoidCallback callback) =>
       (BlocProvider.of<AudioBloc>(context, listen: true).state.audioDuration >
@@ -222,15 +231,32 @@ class _AudioRangeState extends State<AudioRangeSlider> {
                             BlocProvider.of<AudioBloc>(context)
                                 .state
                                 .isInitialized
-                            ? () {
-                                if (BlocProvider.of<AudioBloc>(context)
-                                    .state
-                                    .isPlaying) {
-                                  BlocProvider.of<AudioBloc>(context)
-                                      .add(AudioPause());
+                            ? () async {
+                                final audioBloc = BlocProvider.of<AudioBloc>(
+                                  context,
+                                );
+                                if (audioBloc.state.isPlaying) {
+                                  audioBloc.add(AudioPause());
                                 } else {
-                                  BlocProvider.of<AudioBloc>(context)
-                                      .add(AudioPlay());
+                                  final lineAudioBloc =
+                                      BlocProvider.of<LineAudioBloc>(context);
+                                  final audioStart =
+                                      lineAudioBloc.state.audioStart;
+                                  final audioEnd = lineAudioBloc.state.audioEnd;
+                                  final audioEndDuration =
+                                      secondsDoubleToDuration(audioEnd);
+                                  await audioBloc.player.seek(
+                                    secondsDoubleToDuration(audioStart),
+                                  );
+                                  if (_sub != null) _sub!.cancel();
+                                  _sub = audioBloc.player.positionStream.listen(
+                                    (Duration duration) {
+                                      if (duration >= audioEndDuration) {
+                                        audioBloc.add(AudioPause());
+                                      }
+                                    },
+                                  );
+                                  audioBloc.add(AudioPlay());
                                 }
                               }
                             : null,
