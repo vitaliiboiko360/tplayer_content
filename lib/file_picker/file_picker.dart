@@ -30,15 +30,17 @@ class FilePicker {
     final String timeNamePart = DateFormat('yyyy_MMM_dd_H_m').format(now);
 
     final String mimeType = 'application/json';
-    String fileName = "${name.replaceAll(' ', '_')}_";
-    if (lastSavedNameTimePart == timeNamePart) {
-      fileName = "${fileName}_${timeNamePart}_${++lastSavedIndex}";
-    } else {
-      fileName = "${fileName}_$timeNamePart";
-      lastSavedIndex = 0;
-      lastSavedNameTimePart = timeNamePart;
-    }
 
+    // String fileName = "${name.replaceAll(' ', '_')}_";
+    // if (lastSavedNameTimePart == timeNamePart) {
+    //   fileName = "${fileName}_${timeNamePart}_${++lastSavedIndex}";
+    // } else {
+    //   fileName = "${fileName}_$timeNamePart";
+    //   lastSavedIndex = 0;
+    //   lastSavedNameTimePart = timeNamePart;
+    // }
+
+    String fileName = "${name.replaceAll(' ', '_')}_$timeNamePart";
     FilePickerPlatform.instance.saveFile(
       fileName: fileName,
       bytes: dataToSave,
