@@ -7,6 +7,7 @@ import 'package:file_picker_platform_interface/file_picker_platform_interface.da
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tplayer_content/audio/audio.dart';
+import 'package:tplayer_content/data/model/text_document.dart';
 
 import 'package:tplayer_content/data/model/text_line.dart';
 import 'package:tplayer_content/file_picker/file_picker.dart';
@@ -38,6 +39,7 @@ class Main extends StatefulWidget {
 
 class _MainState extends State<Main> {
   String _title = '';
+  TextDocument _textDocument = TextDocument.empty();
   @override
   void initState() {
     _title = widget.title;
@@ -64,6 +66,11 @@ class _MainState extends State<Main> {
               );
             }).toList(),
           ),
+        );
+        _textDocument = TextDocument(
+          name: json['name'],
+          audio: json['audio'],
+          lines: const [],
         );
       } catch (e) {
         print(e.toString());
@@ -122,7 +129,29 @@ class _MainState extends State<Main> {
                 child: Padding(
                   padding: .directional(start: 30, top: 30, end: 0, bottom: 30),
                   child: FloatingActionButton(
-                    onPressed: null, //() => {},
+                    onPressed:
+                        BlocProvider.of<TextFileBloc>(context).state.isEmpty
+                        ? null
+                        : () {
+                            TextDocument textDocument = TextDocument(
+                              name: _textDocument.name,
+                              audio: _textDocument.audio,
+                              lines: BlocProvider.of<TextFileBloc>(context)
+                                  .state
+                                  .map(
+                                    (e) => TextLineInfo(
+                                      text: e.text,
+                                      start: e.audioStart,
+                                      end: e.audioEnd,
+                                    ),
+                                  )
+                                  .toList(),
+                            );
+                            FilePicker.saveFile(
+                              utf8.encode(textDocument.toString()),
+                              textDocument.name,
+                            );
+                          },
                     foregroundColor: ThemeData.light().disabledColor,
                     tooltip: 'Save',
                     child: const Icon(Icons.file_download),
