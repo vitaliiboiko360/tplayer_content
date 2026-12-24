@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tplayer_content/audio/audio.dart';
 import 'package:tplayer_content/page_main/content_body/audio_range_slider.dart';
 
-const double kAudioBlockHeightEmpty = 60;
+const double kAudioBlockHeightEmpty = 158;
 
 class AudioBlock extends StatefulWidget {
   const AudioBlock({super.key});
@@ -28,7 +28,7 @@ class _AudioBlockState extends State<AudioBlock> {
           return errorWidget(context, audioState);
         }
 
-        if (true || audioState.isInitialized) {
+        if ( /* true || */ audioState.isInitialized) {
           return AudioRangeSlider();
         }
 
