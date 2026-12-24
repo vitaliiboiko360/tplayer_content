@@ -82,7 +82,7 @@ class _LinesBlockState extends State<LinesBlock> {
   void initState() {
     _controller = ScrollController();
 
-    onFileJson();
+    //onFileJson();
 
     WidgetsBinding.instance.addPostFrameCallback((Duration duration) {
       final renderBox = context.findRenderObject() as RenderBox;
