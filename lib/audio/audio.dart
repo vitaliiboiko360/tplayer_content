@@ -26,6 +26,11 @@ final class AddAudioSource extends AudioEvent {
   String fileName;
 }
 
+final class GetAudioDuration extends AudioEvent {
+  GetAudioDuration(this.seconds);
+  final double seconds;
+}
+
 final class AudioPlay extends AudioEvent {}
 
 final class AudioPause extends AudioEvent {}
@@ -35,7 +40,17 @@ class AudioBloc extends Bloc<AudioEvent, AudioBlocState> {
     on<AddAudioSource>((event, emit) {
       state.fileName = event.fileName;
       try {
-        _player.setAudioSource(InMemoryAudioSource(event.bytes));
+        _player.setAudioSource(InMemoryAudioSource(event.bytes)).then((
+          Duration? dur,
+        ) {
+          if (dur != null) {
+            add(
+              GetAudioDuration(
+                ((dur.inMilliseconds / 1000) * 100).truncateToDouble() / 100,
+              ),
+            );
+          }
+        });
       } catch (e) {
         state.isError = true;
         state.errorMessage = e.toString();
@@ -61,6 +76,11 @@ class AudioBloc extends Bloc<AudioEvent, AudioBlocState> {
       state.isPlaying = false;
       emit(AudioBlocState.copyFrom(state));
     });
+
+    on<GetAudioDuration>((event, emit) {
+      state.audioDuration = event.seconds;
+      emit(AudioBlocState.copyFrom(state));
+    });
   }
 
   final _player = AudioPlayer();
@@ -72,7 +92,7 @@ class AudioBlocState {
     this.isPlaying = false,
     this.isInitialized = false,
     this.fileName = '',
-    this.audioDuration = 453.7,
+    this.audioDuration = 0.0,
     this.isError = false,
     this.errorMessage = '',
   });
