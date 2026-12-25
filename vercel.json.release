@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
+    {
+      "src": "/",
+      "headers": { "cache-control": "s-maxage=1000" },
+      "dest": "/index.html"
+    },
+    { "src": "/public/*", "dest": "/public/*" },
+    { "src": "/.*", "dest": "/index.html" }
+  ]
+}
