@@ -58,11 +58,11 @@ class _MainState extends State<Main> {
           TextFileUpdate(
             lines.mapIndexed((index, element) {
               return TextLineDataModel(
-                text: element['text'],
+                text: element['text'] as String,
                 order: index,
                 id: index,
-                audioStart: element['start'],
-                audioEnd: element['end'],
+                audioStart: (element['start'] as num).toDouble(),
+                audioEnd: (element['end'] as num).toDouble(),
               );
             }).toList(),
           ),
